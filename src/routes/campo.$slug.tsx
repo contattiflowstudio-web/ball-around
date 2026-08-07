@@ -81,7 +81,7 @@ export const Route = createFileRoute("/campo/$slug")({
 });
 
 function PaginaCampo() {
-  const { campo } = Route.useLoaderData();
+  const { campo } = Route.useLoaderData() as { campo: Campo };
   const [inviata, setInviata] = useState(false);
 
   const invia = (e: React.FormEvent) => {
