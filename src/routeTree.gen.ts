@@ -10,15 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccediRouteImport } from './routes/accedi'
 import { Route as CercaRouteImport } from './routes/cerca'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as EventiRouteImport } from './routes/eventi'
 import { Route as TorneiRouteImport } from './routes/tornei'
 import { Route as CampoSlugRouteImport } from './routes/campo.$slug'
+import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
+import { Route as DashboardGestoreRouteImport } from './routes/dashboard.gestore'
+import { Route as DashboardUtenteRouteImport } from './routes/dashboard.utente'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccediRoute = AccediRouteImport.update({
+  id: '/accedi',
+  path: '/accedi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CercaRoute = CercaRouteImport.update({
@@ -46,55 +55,109 @@ const CampoSlugRoute = CampoSlugRouteImport.update({
   path: '/campo/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardAdminRoute = DashboardAdminRouteImport.update({
+  id: '/dashboard/admin',
+  path: '/dashboard/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardGestoreRoute = DashboardGestoreRouteImport.update({
+  id: '/dashboard/gestore',
+  path: '/dashboard/gestore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardUtenteRoute = DashboardUtenteRouteImport.update({
+  id: '/dashboard/utente',
+  path: '/dashboard/utente',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accedi': typeof AccediRoute
   '/cerca': typeof CercaRoute
   '/community': typeof CommunityRoute
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/gestore': typeof DashboardGestoreRoute
+  '/dashboard/utente': typeof DashboardUtenteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accedi': typeof AccediRoute
   '/cerca': typeof CercaRoute
   '/community': typeof CommunityRoute
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/gestore': typeof DashboardGestoreRoute
+  '/dashboard/utente': typeof DashboardUtenteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accedi': typeof AccediRoute
   '/cerca': typeof CercaRoute
   '/community': typeof CommunityRoute
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/gestore': typeof DashboardGestoreRoute
+  '/dashboard/utente': typeof DashboardUtenteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/cerca' | '/community' | '/eventi' | '/tornei' | '/campo/$slug'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cerca' | '/community' | '/eventi' | '/tornei' | '/campo/$slug'
-  id:
-    | '__root__'
     | '/'
+    | '/accedi'
     | '/cerca'
     | '/community'
     | '/eventi'
     | '/tornei'
     | '/campo/$slug'
+    | '/dashboard/admin'
+    | '/dashboard/gestore'
+    | '/dashboard/utente'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/accedi'
+    | '/cerca'
+    | '/community'
+    | '/eventi'
+    | '/tornei'
+    | '/campo/$slug'
+    | '/dashboard/admin'
+    | '/dashboard/gestore'
+    | '/dashboard/utente'
+  id:
+    | '__root__'
+    | '/'
+    | '/accedi'
+    | '/cerca'
+    | '/community'
+    | '/eventi'
+    | '/tornei'
+    | '/campo/$slug'
+    | '/dashboard/admin'
+    | '/dashboard/gestore'
+    | '/dashboard/utente'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccediRoute: typeof AccediRoute
   CercaRoute: typeof CercaRoute
   CommunityRoute: typeof CommunityRoute
   EventiRoute: typeof EventiRoute
   TorneiRoute: typeof TorneiRoute
   CampoSlugRoute: typeof CampoSlugRoute
+  DashboardAdminRoute: typeof DashboardAdminRoute
+  DashboardGestoreRoute: typeof DashboardGestoreRoute
+  DashboardUtenteRoute: typeof DashboardUtenteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -104,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accedi': {
+      id: '/accedi'
+      path: '/accedi'
+      fullPath: '/accedi'
+      preLoaderRoute: typeof AccediRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cerca': {
@@ -141,16 +211,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/dashboard/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/gestore': {
+      id: '/dashboard/gestore'
+      path: '/dashboard/gestore'
+      fullPath: '/dashboard/gestore'
+      preLoaderRoute: typeof DashboardGestoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/utente': {
+      id: '/dashboard/utente'
+      path: '/dashboard/utente'
+      fullPath: '/dashboard/utente'
+      preLoaderRoute: typeof DashboardUtenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccediRoute: AccediRoute,
   CercaRoute: CercaRoute,
   CommunityRoute: CommunityRoute,
   EventiRoute: EventiRoute,
   TorneiRoute: TorneiRoute,
   CampoSlugRoute: CampoSlugRoute,
+  DashboardAdminRoute: DashboardAdminRoute,
+  DashboardGestoreRoute: DashboardGestoreRoute,
+  DashboardUtenteRoute: DashboardUtenteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
