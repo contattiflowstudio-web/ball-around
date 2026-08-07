@@ -21,13 +21,14 @@ import { Slider } from "@/components/ui/slider";
 import { SITE } from "@/config/site";
 import { CAMPI, CITTA, SERVIZI, TIPI_CAMPO, type Servizio, type TipoCampo } from "@/data/campi";
 
-type Search = { q?: string; vicino?: boolean };
+type Search = { q?: string | undefined; vicino?: boolean | undefined };
 
 export const Route = createFileRoute("/cerca")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     q: typeof search["q"] === "string" ? search["q"] : undefined,
     vicino: search["vicino"] === true || search["vicino"] === "true" ? true : undefined,
   }),
+
   head: () => ({
     meta: [
       { title: `Cerca campi da calcetto | ${SITE.name}` },

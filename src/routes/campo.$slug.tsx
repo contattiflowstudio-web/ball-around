@@ -18,14 +18,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SITE } from "@/config/site";
-import { getCampoBySlug } from "@/data/campi";
+import { getCampoBySlug, type Campo } from "@/data/campi";
 
 export const Route = createFileRoute("/campo/$slug")({
-  loader: ({ params }) => {
+  loader: ({ params }): { campo: Campo } => {
     const campo = getCampoBySlug(params.slug);
     if (!campo) throw notFound();
     return { campo };
   },
+
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {

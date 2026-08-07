@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CercaRouteImport } from './routes/cerca'
+import { Route as CampoSlugRouteImport } from './routes/campo.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CercaRoute = CercaRouteImport.update({
+  id: '/cerca',
+  path: '/cerca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampoSlugRoute = CampoSlugRouteImport.update({
+  id: '/campo/$slug',
+  path: '/campo/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cerca': typeof CercaRoute
+  '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cerca': typeof CercaRoute
+  '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cerca': typeof CercaRoute
+  '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/cerca' | '/campo/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/cerca' | '/campo/$slug'
+  id: '__root__' | '/' | '/cerca' | '/campo/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CercaRoute: typeof CercaRoute
+  CampoSlugRoute: typeof CampoSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cerca': {
+      id: '/cerca'
+      path: '/cerca'
+      fullPath: '/cerca'
+      preLoaderRoute: typeof CercaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campo/$slug': {
+      id: '/campo/$slug'
+      path: '/campo/$slug'
+      fullPath: '/campo/$slug'
+      preLoaderRoute: typeof CampoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CercaRoute: CercaRoute,
+  CampoSlugRoute: CampoSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
