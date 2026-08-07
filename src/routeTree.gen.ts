@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CercaRouteImport } from './routes/cerca'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as EventiRouteImport } from './routes/eventi'
+import { Route as TorneiRouteImport } from './routes/tornei'
 import { Route as CampoSlugRouteImport } from './routes/campo.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +26,21 @@ const CercaRoute = CercaRouteImport.update({
   path: '/cerca',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventiRoute = EventiRouteImport.update({
+  id: '/eventi',
+  path: '/eventi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TorneiRoute = TorneiRouteImport.update({
+  id: '/tornei',
+  path: '/tornei',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampoSlugRoute = CampoSlugRouteImport.update({
   id: '/campo/$slug',
   path: '/campo/$slug',
@@ -32,30 +50,50 @@ const CampoSlugRoute = CampoSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cerca': typeof CercaRoute
+  '/community': typeof CommunityRoute
+  '/eventi': typeof EventiRoute
+  '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cerca': typeof CercaRoute
+  '/community': typeof CommunityRoute
+  '/eventi': typeof EventiRoute
+  '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cerca': typeof CercaRoute
+  '/community': typeof CommunityRoute
+  '/eventi': typeof EventiRoute
+  '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cerca' | '/campo/$slug'
+  fullPaths:
+    '/' | '/cerca' | '/community' | '/eventi' | '/tornei' | '/campo/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cerca' | '/campo/$slug'
-  id: '__root__' | '/' | '/cerca' | '/campo/$slug'
+  to: '/' | '/cerca' | '/community' | '/eventi' | '/tornei' | '/campo/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/cerca'
+    | '/community'
+    | '/eventi'
+    | '/tornei'
+    | '/campo/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CercaRoute: typeof CercaRoute
+  CommunityRoute: typeof CommunityRoute
+  EventiRoute: typeof EventiRoute
+  TorneiRoute: typeof TorneiRoute
   CampoSlugRoute: typeof CampoSlugRoute
 }
 
@@ -75,6 +113,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CercaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eventi': {
+      id: '/eventi'
+      path: '/eventi'
+      fullPath: '/eventi'
+      preLoaderRoute: typeof EventiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tornei': {
+      id: '/tornei'
+      path: '/tornei'
+      fullPath: '/tornei'
+      preLoaderRoute: typeof TorneiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campo/$slug': {
       id: '/campo/$slug'
       path: '/campo/$slug'
@@ -88,6 +147,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CercaRoute: CercaRoute,
+  CommunityRoute: CommunityRoute,
+  EventiRoute: EventiRoute,
+  TorneiRoute: TorneiRoute,
   CampoSlugRoute: CampoSlugRoute,
 }
 export const routeTree = rootRouteImport
