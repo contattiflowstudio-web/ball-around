@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE } from "@/config/site";
+import { StatCard } from "@/components/StatCard";
 import { CAMPI, POSTS, TORNEI, getCampoBySlug } from "@/data/campi";
 
 export const Route = createFileRoute("/dashboard/utente")({
@@ -31,28 +32,6 @@ const NOTIFICHE = [
   "Nuovo torneo a Monza: Monza Winter Trophy",
   "Manca 1 giocatore alla partita di sabato ai Navigli",
 ];
-
-export function StatCard({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string | number;
-  icon: React.ElementType;
-}) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
-        <Icon className="size-4 text-primary" />
-      </div>
-      <p className="mt-2 font-display text-2xl font-extrabold">{value}</p>
-    </div>
-  );
-}
 
 function AreaUtente() {
   const preferiti = CAMPI.slice(0, 2);

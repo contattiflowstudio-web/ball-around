@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CalendarioDisponibilita } from "@/components/CalendarioDisponibilita";
-import { StatCard } from "@/routes/dashboard.utente";
+import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

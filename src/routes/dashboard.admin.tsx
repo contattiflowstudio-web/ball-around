@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Building2, CreditCard, LayoutGrid, MessageSquare, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { StatCard } from "@/routes/dashboard.utente";
+import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
