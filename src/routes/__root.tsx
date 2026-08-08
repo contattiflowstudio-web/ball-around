@@ -13,8 +13,10 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BallScrollProgress } from "@/components/FootballDecor";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE } from "@/config/site";
+import { AuthProvider } from "@/hooks/useAuth";
 
 function NotFoundComponent() {
   return (
