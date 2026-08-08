@@ -107,7 +107,15 @@ function AreaGestore() {
   });
 
   const salvaCampo = useMutation({
-    mutationFn: async (c: Partial<Campo> & { id: string }) => {
+    mutationFn: async (c: {
+      id: string;
+      nome: string;
+      citta: string;
+      indirizzo: string;
+      prezzo_ora: number;
+      descrizione: string;
+      pubblicato: boolean;
+    }) => {
       const { error } = await supabase
         .from("campi")
         .update({
