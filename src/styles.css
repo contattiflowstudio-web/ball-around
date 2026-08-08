@@ -238,3 +238,33 @@
 @utility animate-rise {
   animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes float-ball {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -22px;
+    rotate: 14deg;
+  }
+}
+
+@utility animate-float {
+  animation: float-ball 9s ease-in-out infinite;
+}
+
+@keyframes ball-roll {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@utility animate-roll {
+  animation: ball-roll 3.5s linear infinite;
+}
+

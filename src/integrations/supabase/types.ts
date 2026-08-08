@@ -14,16 +14,237 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      campi: {
+        Row: {
+          citta: string
+          copertura: string
+          created_at: string
+          descrizione: string
+          email: string
+          foto: string[]
+          id: string
+          indirizzo: string
+          lat: number
+          lng: number
+          nome: string
+          orari: string
+          owner_id: string | null
+          prezzo_ora: number
+          pubblicato: boolean
+          regolamento: string[]
+          servizi: string[]
+          slug: string
+          superficie: string
+          telefono: string
+          tipo: string
+          whatsapp: string
+        }
+        Insert: {
+          citta: string
+          copertura?: string
+          created_at?: string
+          descrizione?: string
+          email?: string
+          foto?: string[]
+          id?: string
+          indirizzo?: string
+          lat?: number
+          lng?: number
+          nome: string
+          orari?: string
+          owner_id?: string | null
+          prezzo_ora?: number
+          pubblicato?: boolean
+          regolamento?: string[]
+          servizi?: string[]
+          slug: string
+          superficie?: string
+          telefono?: string
+          tipo?: string
+          whatsapp?: string
+        }
+        Update: {
+          citta?: string
+          copertura?: string
+          created_at?: string
+          descrizione?: string
+          email?: string
+          foto?: string[]
+          id?: string
+          indirizzo?: string
+          lat?: number
+          lng?: number
+          nome?: string
+          orari?: string
+          owner_id?: string | null
+          prezzo_ora?: number
+          pubblicato?: boolean
+          regolamento?: string[]
+          servizi?: string[]
+          slug?: string
+          superficie?: string
+          telefono?: string
+          tipo?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      prenotazioni: {
+        Row: {
+          campo_id: string
+          created_at: string
+          data: string
+          giocatori: number
+          id: string
+          nome_contatto: string
+          note: string | null
+          ora: string
+          stato: string
+          telefono_contatto: string
+          user_id: string | null
+        }
+        Insert: {
+          campo_id: string
+          created_at?: string
+          data: string
+          giocatori?: number
+          id?: string
+          nome_contatto?: string
+          note?: string | null
+          ora: string
+          stato?: string
+          telefono_contatto?: string
+          user_id?: string | null
+        }
+        Update: {
+          campo_id?: string
+          created_at?: string
+          data?: string
+          giocatori?: number
+          id?: string
+          nome_contatto?: string
+          note?: string | null
+          ora?: string
+          stato?: string
+          telefono_contatto?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prenotazioni_campo_id_fkey"
+            columns: ["campo_id"]
+            isOneToOne: false
+            referencedRelation: "campi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nome: string
+          telefono: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          id: string
+          nome?: string
+          telefono?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          telefono?: string | null
+        }
+        Relationships: []
+      }
+      recensioni: {
+        Row: {
+          autore: string
+          campo_id: string
+          created_at: string
+          id: string
+          testo: string
+          user_id: string | null
+          voto: number
+        }
+        Insert: {
+          autore?: string
+          campo_id: string
+          created_at?: string
+          id?: string
+          testo?: string
+          user_id?: string | null
+          voto?: number
+        }
+        Update: {
+          autore?: string
+          campo_id?: string
+          created_at?: string
+          id?: string
+          testo?: string
+          user_id?: string | null
+          voto?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recensioni_campo_id_fkey"
+            columns: ["campo_id"]
+            isOneToOne: false
+            referencedRelation: "campi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      slot_occupati: {
+        Args: { _slug: string }
+        Returns: {
+          data: string
+          ora: string
+          stato: string
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "gestore" | "utente"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +371,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "gestore", "utente"],
+    },
   },
 } as const
