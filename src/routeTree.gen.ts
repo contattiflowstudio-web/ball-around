@@ -17,6 +17,7 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as EventiRouteImport } from './routes/eventi'
 import { Route as TorneiRouteImport } from './routes/tornei'
 import { Route as CampoSlugRouteImport } from './routes/campo.$slug'
+import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard/admin'
 import { Route as AuthenticatedDashboardGestoreRouteImport } from './routes/_authenticated/dashboard/gestore'
 import { Route as AuthenticatedDashboardUtenteRouteImport } from './routes/_authenticated/dashboard/utente'
 
@@ -59,6 +60,12 @@ const CampoSlugRoute = CampoSlugRouteImport.update({
   path: '/campo/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardAdminRoute =
+  AuthenticatedDashboardAdminRouteImport.update({
+    id: '/dashboard/admin',
+    path: '/dashboard/admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardGestoreRoute =
   AuthenticatedDashboardGestoreRouteImport.update({
     id: '/dashboard/gestore',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/gestore': typeof AuthenticatedDashboardGestoreRoute
   '/dashboard/utente': typeof AuthenticatedDashboardUtenteRoute
 }
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/gestore': typeof AuthenticatedDashboardGestoreRoute
   '/dashboard/utente': typeof AuthenticatedDashboardUtenteRoute
 }
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/eventi': typeof EventiRoute
   '/tornei': typeof TorneiRoute
   '/campo/$slug': typeof CampoSlugRoute
+  '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/gestore': typeof AuthenticatedDashboardGestoreRoute
   '/_authenticated/dashboard/utente': typeof AuthenticatedDashboardUtenteRoute
 }
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/eventi'
     | '/tornei'
     | '/campo/$slug'
+    | '/dashboard/admin'
     | '/dashboard/gestore'
     | '/dashboard/utente'
   fileRoutesByTo: FileRoutesByTo
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/eventi'
     | '/tornei'
     | '/campo/$slug'
+    | '/dashboard/admin'
     | '/dashboard/gestore'
     | '/dashboard/utente'
   id:
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/eventi'
     | '/tornei'
     | '/campo/$slug'
+    | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/gestore'
     | '/_authenticated/dashboard/utente'
   fileRoutesById: FileRoutesById
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/admin': {
+      id: '/_authenticated/dashboard/admin'
+      path: '/dashboard/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/gestore': {
       id: '/_authenticated/dashboard/gestore'
       path: '/dashboard/gestore'
@@ -231,11 +251,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardGestoreRoute: typeof AuthenticatedDashboardGestoreRoute
   AuthenticatedDashboardUtenteRoute: typeof AuthenticatedDashboardUtenteRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
   AuthenticatedDashboardGestoreRoute: AuthenticatedDashboardGestoreRoute,
   AuthenticatedDashboardUtenteRoute: AuthenticatedDashboardUtenteRoute,
 }
@@ -256,13 +278,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
