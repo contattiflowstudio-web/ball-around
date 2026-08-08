@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SITE } from "@/config/site";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { getCampo } from "@/lib/campi.functions";
+import { getCampo, type CampoPublic, type Recensione as RecensioneT, type SlotOccupato } from "@/lib/campi.functions";
 import { fotoList } from "@/lib/foto";
 import { FASCE_ORARIE, prossimiGiorni } from "@/lib/prenotazioni";
 
