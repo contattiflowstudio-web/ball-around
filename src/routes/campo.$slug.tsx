@@ -93,7 +93,11 @@ export const Route = createFileRoute("/campo/$slug")({
 });
 
 function PaginaCampo() {
-  const { campo, recensioni, occupati } = Route.useLoaderData();
+  const { campo, recensioni, occupati } = Route.useLoaderData() as {
+    campo: CampoPublic;
+    recensioni: RecensioneT[];
+    occupati: SlotOccupato[];
+  };
   const { user, profilo } = useAuth();
   const navigate = useNavigate();
   const [inviata, setInviata] = useState(false);
