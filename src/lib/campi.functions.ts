@@ -67,6 +67,25 @@ export const listCampi = createServerFn({ method: "GET" }).handler(async () => {
   return (data ?? []) as unknown as CampoPublic[];
 });
 
+export type RecensioneHome = {
+  id: string;
+  autore: string;
+  voto: number;
+  testo: string;
+  created_at: string;
+  campi: { nome: string; slug: string } | null;
+};
+
+export const listRecensioniRecenti = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await serverClient()
+    .from("recensioni")
+    .select("id, autore, voto, testo, created_at, campi(nome, slug)")
+    .order("created_at", { ascending: false })
+    .limit(3);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as RecensioneHome[];
+});
+
 export const getCampo = createServerFn({ method: "GET" })
   .inputValidator((d: { slug: string }) => d)
   .handler(async ({ data }) => {
