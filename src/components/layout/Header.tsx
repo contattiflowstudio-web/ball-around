@@ -1,11 +1,14 @@
-import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, CircleDot } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Menu, Moon, Sun, CircleDot, LogOut, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SITE } from "@/config/site";
 import { useTheme } from "@/hooks/use-theme";
+import { dashboardPerRuolo, useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/cerca", label: "Cerca campi" },
