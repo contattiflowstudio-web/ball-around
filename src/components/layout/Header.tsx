@@ -1,11 +1,14 @@
-import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, CircleDot } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Menu, Moon, Sun, CircleDot, LogOut, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SITE } from "@/config/site";
 import { useTheme } from "@/hooks/use-theme";
+import { dashboardPerRuolo, useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/cerca", label: "Cerca campi" },
@@ -28,6 +31,19 @@ export function Logo() {
 export function Header() {
   const { dark, toggle } = useTheme();
   const [open, setOpen] = useState(false);
+  const { session, profilo, ruoloPrincipale } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  const esci = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    setOpen(false);
+    void navigate({ to: "/", replace: true });
+  };
+
+  const dash = dashboardPerRuolo(ruoloPrincipale);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl">
@@ -51,14 +67,27 @@ export function Header() {
           <Button variant="ghost" size="icon" onClick={toggle} aria-label="Cambia tema">
             {dark ? <Sun /> : <Moon />}
           </Button>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/accedi">Accedi</Link>
-          </Button>
-          <Button asChild variant="hero" className="hidden sm:inline-flex">
-            <Link to="/accedi" search={{ ruolo: "gestore" }}>
-              Sei un gestore?
-            </Link>
-          </Button>
+          {session ? (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to={dash}>
+                  <LayoutDashboard /> {profilo?.nome?.split(" ")[0] ?? "Area personale"}
+                </Link>
+              </Button>
+              <Button variant="outline" className="hidden sm:inline-flex" onClick={esci}>
+                <LogOut /> Esci
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/accedi">Accedi</Link>
+              </Button>
+              <Button asChild variant="hero" className="hidden sm:inline-flex">
+                <Link to="/accedi">Sei un gestore?</Link>
+              </Button>
+            </>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -78,13 +107,31 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  to="/accedi"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
-                >
-                  Accedi
-                </Link>
+                {session ? (
+                  <>
+                    <Link
+                      to={dash}
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                    >
+                      Area personale
+                    </Link>
+                    <button
+                      onClick={esci}
+                      className="rounded-lg px-3 py-3 text-left text-base font-medium hover:bg-accent"
+                    >
+                      Esci
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/accedi"
+                    onClick={() => setOpen(false)}
+                    className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  >
+                    Accedi
+                  </Link>
+                )}
               </div>
             </SheetContent>
           </Sheet>

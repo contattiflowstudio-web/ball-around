@@ -1,3 +1,4 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -7,96 +8,97 @@ import { MappaCampi } from "@/components/MappaCampi";
 import { SearchBar } from "@/components/SearchBar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { SITE } from "@/config/site";
-import { CAMPI, CITTA, SERVIZI, TIPI_CAMPO, type Servizio, type TipoCampo } from "@/data/campi";
+import { SERVIZI, TIPI_CAMPO } from "@/data/campi";
+import { listCampi } from "@/lib/campi.functions";
 
 type Search = { q?: string | undefined; vicino?: boolean | undefined };
+
+const campiQuery = queryOptions({ queryKey: ["campi-pubblici"], queryFn: () => listCampi() });
 
 export const Route = createFileRoute("/cerca")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     q: typeof search["q"] === "string" ? search["q"] : undefined,
     vicino: search["vicino"] === true || search["vicino"] === "true" ? true : undefined,
   }),
-
+  loader: ({ context }) => context.queryClient.ensureQueryData(campiQuery),
   head: () => ({
     meta: [
       { title: `Cerca campi da calcetto | ${SITE.name}` },
       {
         name: "description",
         content:
-          "Filtra i campi da calcio per città, distanza, tipologia, superficie, prezzo e servizi. Mappa interattiva e disponibilità in tempo reale.",
+          "Filtra i campi da calcio per città, tipologia, superficie, prezzo e servizi. Mappa interattiva e disponibilità aggiornata.",
       },
       { property: "og:title", content: `Cerca campi da calcetto | ${SITE.name}` },
       {
         property: "og:description",
         content: "Filtri avanzati, mappa e disponibilità per trovare il campo giusto.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  errorComponent: () => (
+    <div className="mx-auto max-w-xl px-4 py-24 text-center">
+      <h1 className="font-display text-2xl font-bold">Ricerca non disponibile</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Ricarica la pagina per riprovare.</p>
+    </div>
+  ),
   component: Cerca,
 });
 
-type Ordinamento = "distanza" | "prezzo" | "recensioni" | "prenotati";
+type Ordinamento = "prezzo" | "nome" | "citta";
 
 function Cerca() {
   const { q } = Route.useSearch();
-  const [citta, setCitta] = useState<string>(q ?? "tutte");
-  const [distanza, setDistanza] = useState([20]);
-  const [prezzo, setPrezzo] = useState([40, 130]);
-  const [tipi, setTipi] = useState<TipoCampo[]>([]);
+  const { data: campi } = useSuspenseQuery(campiQuery);
+
+  const CITTA = useMemo(() => [...new Set(campi.map((c) => c.citta))].sort(), [campi]);
+
+  const [citta, setCitta] = useState<string>(
+    q && campi.some((c) => c.citta.toLowerCase() === q.toLowerCase()) ? q : "tutte",
+  );
+  const [prezzo, setPrezzo] = useState([20, 200]);
+  const [tipi, setTipi] = useState<string[]>([]);
   const [coperture, setCoperture] = useState<string[]>([]);
   const [superfici, setSuperfici] = useState<string[]>([]);
-  const [servizi, setServizi] = useState<Servizio[]>([]);
-  const [oggi, setOggi] = useState(false);
-  const [domani, setDomani] = useState(false);
-  const [ordine, setOrdine] = useState<Ordinamento>("distanza");
+  const [servizi, setServizi] = useState<string[]>([]);
+  const [ordine, setOrdine] = useState<Ordinamento>("prezzo");
 
   const toggle = <T,>(list: T[], set: (v: T[]) => void, value: T) =>
     set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
   const risultati = useMemo(() => {
-    const filtrati = CAMPI.filter((c) => {
+    const filtrati = campi.filter((c) => {
       if (citta !== "tutte" && c.citta.toLowerCase() !== citta.toLowerCase()) return false;
-      if (c.distanzaKm > distanza[0]!) return false;
-      if (c.prezzoOra < prezzo[0]! || c.prezzoOra > prezzo[1]!) return false;
+      if (c.prezzo_ora < prezzo[0]! || c.prezzo_ora > prezzo[1]!) return false;
       if (tipi.length && !tipi.includes(c.tipo)) return false;
       if (coperture.length && !coperture.includes(c.copertura)) return false;
       if (superfici.length && !superfici.includes(c.superficie)) return false;
       if (servizi.length && !servizi.every((s) => c.servizi.includes(s))) return false;
-      if (oggi && !c.disponibileOggi) return false;
-      if (domani && !c.disponibileDomani) return false;
       return true;
     });
 
     return filtrati.sort((a, b) => {
-      if (ordine === "prezzo") return a.prezzoOra - b.prezzoOra;
-      if (ordine === "recensioni") return b.voto - a.voto;
-      if (ordine === "prenotati") return b.prenotazioniMese - a.prenotazioniMese;
-      return a.distanzaKm - b.distanzaKm;
+      if (ordine === "nome") return a.nome.localeCompare(b.nome);
+      if (ordine === "citta") return a.citta.localeCompare(b.citta);
+      return a.prezzo_ora - b.prezzo_ora;
     });
-  }, [citta, distanza, prezzo, tipi, coperture, superfici, servizi, oggi, domani, ordine]);
+  }, [campi, citta, prezzo, tipi, coperture, superfici, servizi, ordine]);
 
   const reset = () => {
     setCitta("tutte");
-    setDistanza([20]);
-    setPrezzo([40, 130]);
+    setPrezzo([20, 200]);
     setTipi([]);
     setCoperture([]);
     setSuperfici([]);
     setServizi([]);
-    setOggi(false);
-    setDomani(false);
   };
 
   const Filtri = (
@@ -125,20 +127,9 @@ function Cerca() {
         </Select>
       </div>
 
-      <div className="space-y-3">
-        <Label>Distanza massima: {distanza[0]} km</Label>
-        <Slider value={distanza} onValueChange={setDistanza} min={1} max={30} step={1} />
-      </div>
-
       <FiltroGruppo titolo="Tipo di campo">
         {TIPI_CAMPO.map((t) => (
-          <CheckRow
-            key={t}
-            id={t}
-            label={t}
-            checked={tipi.includes(t)}
-            onChange={() => toggle(tipi, setTipi, t)}
-          />
+          <CheckRow key={t} id={t} label={t} checked={tipi.includes(t)} onChange={() => toggle(tipi, setTipi, t)} />
         ))}
       </FiltroGruppo>
 
@@ -198,25 +189,13 @@ function Cerca() {
           />
         ))}
       </FiltroGruppo>
-
-      <FiltroGruppo titolo="Disponibilità">
-        <CheckRow id="oggi" label="Disponibile oggi" checked={oggi} onChange={() => setOggi(!oggi)} />
-        <CheckRow
-          id="domani"
-          label="Disponibile domani"
-          checked={domani}
-          onChange={() => setDomani(!domani)}
-        />
-      </FiltroGruppo>
     </div>
   );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-3xl font-extrabold">Cerca campi da calcio</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {risultati.length} campi disponibili nella tua area
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{risultati.length} campi disponibili</p>
 
       <div className="mt-6">
         <SearchBar compact />
@@ -224,9 +203,7 @@ function Cerca() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-card">
-            {Filtri}
-          </div>
+          <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-card">{Filtri}</div>
         </aside>
 
         <div className="space-y-6">
@@ -249,10 +226,9 @@ function Cerca() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="distanza">Distanza</SelectItem>
                   <SelectItem value="prezzo">Prezzo</SelectItem>
-                  <SelectItem value="recensioni">Recensioni</SelectItem>
-                  <SelectItem value="prenotati">Più prenotati</SelectItem>
+                  <SelectItem value="nome">Nome</SelectItem>
+                  <SelectItem value="citta">Città</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -269,7 +245,7 @@ function Cerca() {
                 nome: c.nome,
                 lat: c.lat,
                 lng: c.lng,
-                prezzo: c.prezzoOra,
+                prezzo: c.prezzo_ora,
               }))}
             />
           </div>
@@ -278,7 +254,7 @@ function Cerca() {
             <div className="rounded-2xl border border-dashed border-border p-12 text-center">
               <p className="font-semibold">Nessun campo trovato</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Prova ad allargare la distanza o a rimuovere qualche filtro.
+                Prova a rimuovere qualche filtro o ad allargare la fascia di prezzo.
               </p>
               <Button className="mt-4" variant="soft" onClick={reset}>
                 Azzera filtri
