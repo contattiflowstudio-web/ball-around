@@ -107,13 +107,31 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  to="/accedi"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
-                >
-                  Accedi
-                </Link>
+                {session ? (
+                  <>
+                    <Link
+                      to={dash}
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                    >
+                      Area personale
+                    </Link>
+                    <button
+                      onClick={esci}
+                      className="rounded-lg px-3 py-3 text-left text-base font-medium hover:bg-accent"
+                    >
+                      Esci
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/accedi"
+                    onClick={() => setOpen(false)}
+                    className="rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  >
+                    Accedi
+                  </Link>
+                )}
               </div>
             </SheetContent>
           </Sheet>
