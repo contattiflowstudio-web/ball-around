@@ -31,6 +31,19 @@ export function Logo() {
 export function Header() {
   const { dark, toggle } = useTheme();
   const [open, setOpen] = useState(false);
+  const { session, profilo, ruoloPrincipale } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  const esci = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    setOpen(false);
+    void navigate({ to: "/", replace: true });
+  };
+
+  const dash = dashboardPerRuolo(ruoloPrincipale);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl">
