@@ -67,14 +67,27 @@ export function Header() {
           <Button variant="ghost" size="icon" onClick={toggle} aria-label="Cambia tema">
             {dark ? <Sun /> : <Moon />}
           </Button>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/accedi">Accedi</Link>
-          </Button>
-          <Button asChild variant="hero" className="hidden sm:inline-flex">
-            <Link to="/accedi" search={{ ruolo: "gestore" }}>
-              Sei un gestore?
-            </Link>
-          </Button>
+          {session ? (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to={dash}>
+                  <LayoutDashboard /> {profilo?.nome?.split(" ")[0] ?? "Area personale"}
+                </Link>
+              </Button>
+              <Button variant="outline" className="hidden sm:inline-flex" onClick={esci}>
+                <LogOut /> Esci
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/accedi">Accedi</Link>
+              </Button>
+              <Button asChild variant="hero" className="hidden sm:inline-flex">
+                <Link to="/accedi">Sei un gestore?</Link>
+              </Button>
+            </>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
