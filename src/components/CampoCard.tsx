@@ -3,20 +3,29 @@ import { MapPin, Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Campo } from "@/data/campi";
+import { fotoSrc } from "@/lib/foto";
 
-export function CampoCard({ campo }: { campo: Campo }) {
+export type CardCampo = {
+  id: string;
+  slug: string;
+  nome: string;
+  citta: string;
+  tipo: string;
+  superficie: string;
+  copertura: string;
+  prezzo_ora: number;
+  foto: string[];
+  voto?: number | undefined;
+  nuovo?: boolean | undefined;
+};
+
+export function CampoCard({ campo }: { campo: CardCampo }) {
   return (
     <article className="card-hover group overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <Link
-        to="/campo/$slug"
-        params={{ slug: campo.slug }}
-        className="block"
-        aria-label={campo.nome}
-      >
+      <Link to="/campo/$slug" params={{ slug: campo.slug }} className="block" aria-label={campo.nome}>
         <div className="relative aspect-[4/3] overflow-hidden">
           <img
-            src={campo.foto[0]}
+            src={fotoSrc(campo.foto[0])}
             alt={`Campo da calcio ${campo.nome} a ${campo.citta}`}
             loading="lazy"
             width={1024}
@@ -24,7 +33,6 @@ export function CampoCard({ campo }: { campo: Campo }) {
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-            {campo.disponibileOggi && <Badge variant="default">Disponibile oggi</Badge>}
             {campo.copertura === "Coperto" && <Badge variant="secondary">Coperto</Badge>}
             {campo.superficie === "Sintetico" && <Badge variant="secondary">Sintetico</Badge>}
           </div>
@@ -46,13 +54,15 @@ export function CampoCard({ campo }: { campo: Campo }) {
             </h3>
             <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
               <MapPin className="size-3.5" />
-              {campo.citta} · {campo.distanzaKm} km
+              {campo.citta}
             </p>
           </div>
-          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-1 text-sm font-semibold">
-            <Star className="size-3.5 fill-warning text-warning" />
-            {campo.voto}
-          </span>
+          {campo.voto ? (
+            <span className="flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-1 text-sm font-semibold">
+              <Star className="size-3.5 fill-warning text-warning" />
+              {campo.voto.toFixed(1)}
+            </span>
+          ) : null}
         </div>
 
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -61,8 +71,7 @@ export function CampoCard({ campo }: { campo: Campo }) {
 
         <div className="flex items-center justify-between pt-1">
           <p className="font-display text-xl font-extrabold">
-            {campo.prezzoOra}€
-            <span className="text-sm font-medium text-muted-foreground"> /ora</span>
+            {campo.prezzo_ora}€<span className="text-sm font-medium text-muted-foreground"> /ora</span>
           </p>
           <Button asChild variant="hero" size="sm">
             <Link to="/campo/$slug" params={{ slug: campo.slug }}>
