@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Building2, CreditCard, LayoutGrid, MessageSquare, Users } from "lucide-react";
+import { Building2, CalendarDays, LayoutGrid, MessageSquare, ShieldCheck, Users } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { StatCard } from "@/components/StatCard";
@@ -11,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE, SPORTS } from "@/config/site";
 import { useAuth, type Ruolo } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { STATO_LABEL, statoVariant } from "@/lib/prenotazioni";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   head: () => ({
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/admin")({
       { title: `Pannello admin | ${SITE.name}` },
       {
         name: "description",
-        content: "Gestione di utenti, gestori, campi, recensioni e sport disponibili.",
+        content: "Gestione di utenti, gestori, campi, prenotazioni e recensioni.",
       },
       { property: "og:title", content: `Pannello admin | ${SITE.name}` },
       { property: "og:description", content: "Controllo completo della piattaforma." },
@@ -28,12 +30,34 @@ export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   component: AreaAdmin,
 });
 
-const RUOLI: Ruolo[] = ["utente", "gestore", "admin"];
+type Utente = {
+  id: string;
+  nome: string;
+  email: string;
+  telefono: string | null;
+  created_at: string;
+  ruoli: Ruolo[];
+};
+
+type PrenotazioneAdmin = {
+  id: string;
+  data: string;
+  ora: string;
+  giocatori: number;
+  stato: string;
+  note: string | null;
+  nome_contatto: string;
+  telefono_contatto: string;
+  user_id: string | null;
+  campo_id: string;
+  campi: { nome: string; citta: string; owner_id: string | null } | null;
+};
 
 function AreaAdmin() {
   const { ruoli, user } = useAuth();
   const isAdmin = ruoli.includes("admin");
   const qc = useQueryClient();
+  const [tab, setTab] = useState("utenti");
 
   const { data: utenti = [] } = useQuery({
     queryKey: ["admin-utenti"],
@@ -46,7 +70,7 @@ function AreaAdmin() {
       return (profili ?? []).map((p) => ({
         ...p,
         ruoli: (roles ?? []).filter((r) => r.user_id === p.id).map((r) => r.role as Ruolo),
-      }));
+      })) as Utente[];
     },
   });
 
@@ -60,6 +84,21 @@ function AreaAdmin() {
         .order("created_at");
       if (error) throw error;
       return data ?? [];
+    },
+  });
+
+  const { data: prenotazioni = [] } = useQuery({
+    queryKey: ["admin-prenotazioni"],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("prenotazioni")
+        .select(
+          "id, data, ora, giocatori, stato, note, nome_contatto, telefono_contatto, user_id, campo_id, campi(nome, citta, owner_id)",
+        )
+        .order("data", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as PrenotazioneAdmin[];
     },
   });
 
@@ -83,11 +122,19 @@ function AreaAdmin() {
     },
   });
 
-  const setRuolo = useMutation({
-    mutationFn: async ({ userId, ruolo }: { userId: string; ruolo: Ruolo }) => {
-      await supabase.from("user_roles").delete().eq("user_id", userId);
-      const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: ruolo });
-      if (error) throw error;
+  const setGestore = useMutation({
+    mutationFn: async ({ userId, attivo }: { userId: string; attivo: boolean }) => {
+      if (attivo) {
+        const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "gestore" });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("user_roles")
+          .delete()
+          .eq("user_id", userId)
+          .eq("role", "gestore");
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Ruolo aggiornato");
@@ -107,7 +154,10 @@ function AreaAdmin() {
 
   const assegnaCampo = useMutation({
     mutationFn: async ({ id, ownerId }: { id: string; ownerId: string }) => {
-      const { error } = await supabase.from("campi").update({ owner_id: ownerId }).eq("id", id);
+      const { error } = await supabase
+        .from("campi")
+        .update({ owner_id: ownerId || null })
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -134,66 +184,139 @@ function AreaAdmin() {
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <h1 className="font-display text-2xl font-extrabold">Accesso riservato</h1>
         <p className="mt-2 text-muted-foreground">
-          Questo pannello è visibile solo agli amministratori della piattaforma.
+          Questo pannello è visibile solo all'amministratore della piattaforma.
         </p>
       </div>
     );
   }
 
-  const gestori = utenti.filter((u) => u.ruoli.includes("gestore")).length;
+  const gestori = utenti.filter((u) => u.ruoli.includes("gestore"));
+  const nomeUtente = (id: string | null) => utenti.find((u) => u.id === id)?.nome ?? "—";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl font-extrabold">Pannello admin</h1>
       <p className="mt-1 text-muted-foreground">Controllo completo di {SITE.name}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Utenti" value={utenti.length} icon={Users} />
-        <StatCard label="Gestori" value={gestori} icon={Building2} />
-        <StatCard label="Campi" value={campi.length} icon={LayoutGrid} />
-        <StatCard label="Recensioni" value={recensioni.length} icon={CreditCard} />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCardLink label="Utenti" value={utenti.length} icon={Users} onClick={() => setTab("utenti")} />
+        <StatCardLink label="Gestori" value={gestori.length} icon={Building2} onClick={() => setTab("gestori")} />
+        <StatCardLink label="Campi" value={campi.length} icon={LayoutGrid} onClick={() => setTab("campi")} />
+        <StatCardLink
+          label="Prenotazioni"
+          value={prenotazioni.length}
+          icon={CalendarDays}
+          onClick={() => setTab("prenotazioni")}
+        />
+        <StatCardLink
+          label="Recensioni"
+          value={recensioni.length}
+          icon={MessageSquare}
+          onClick={() => setTab("recensioni")}
+        />
       </div>
 
-      <Tabs defaultValue="utenti" className="mt-8">
+      <Tabs value={tab} onValueChange={setTab} className="mt-8">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="utenti">Utenti e gestori</TabsTrigger>
+          <TabsTrigger value="utenti">Utenti</TabsTrigger>
+          <TabsTrigger value="gestori">Gestori</TabsTrigger>
           <TabsTrigger value="campi">Campi</TabsTrigger>
+          <TabsTrigger value="prenotazioni">Prenotazioni</TabsTrigger>
           <TabsTrigger value="recensioni">Recensioni</TabsTrigger>
           <TabsTrigger value="sport">Sport e contenuti</TabsTrigger>
         </TabsList>
 
         <TabsContent value="utenti" className="mt-6 space-y-3">
-          {utenti.map((u) => (
-            <div
-              key={u.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
-            >
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {u.nome} {u.id === user?.id && <span className="text-xs text-muted-foreground">(tu)</span>}
-                </p>
-                <p className="truncate text-sm text-muted-foreground">{u.email}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {u.ruoli.map((r) => (
-                  <Badge key={r} variant={r === "admin" ? "default" : "secondary"}>
-                    {r}
+          <p className="text-sm text-muted-foreground">
+            Chi si registra è sempre un <strong>utente</strong>. Da qui puoi promuoverlo a{" "}
+            <strong>gestore</strong>. Il ruolo admin è riservato al tuo account.
+          </p>
+          {utenti.map((u) => {
+            const isOwner = u.ruoli.includes("admin");
+            const isGestore = u.ruoli.includes("gestore");
+            return (
+              <div
+                key={u.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {u.nome}{" "}
+                    {u.id === user?.id && <span className="text-xs text-muted-foreground">(tu)</span>}
+                  </p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {u.email}
+                    {u.telefono ? ` · ${u.telefono}` : ""}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge variant={isOwner ? "default" : isGestore ? "secondary" : "outline"}>
+                    {isOwner ? "admin" : isGestore ? "gestore" : "utente"}
                   </Badge>
-                ))}
-                {RUOLI.map((r) => (
-                  <Button
-                    key={r}
-                    size="sm"
-                    variant="outline"
-                    disabled={u.ruoli.length === 1 && u.ruoli[0] === r}
-                    onClick={() => setRuolo.mutate({ userId: u.id, ruolo: r })}
-                  >
-                    {r}
-                  </Button>
-                ))}
+                  {isOwner ? (
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <ShieldCheck className="size-3.5" /> Proprietario
+                    </span>
+                  ) : (
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      Gestore
+                      <Switch
+                        checked={isGestore}
+                        onCheckedChange={(v) => setGestore.mutate({ userId: u.id, attivo: v })}
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+        </TabsContent>
+
+        <TabsContent value="gestori" className="mt-6 space-y-4">
+          {gestori.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Nessun gestore ancora. Promuovi un utente dalla scheda “Utenti”.
+            </p>
+          )}
+          {gestori.map((g) => {
+            const suoiCampi = campi.filter((c) => c.owner_id === g.id);
+            const suoiIds = suoiCampi.map((c) => c.id);
+            const sue = prenotazioni.filter((p) => suoiIds.includes(p.campo_id));
+            return (
+              <div key={g.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">{g.nome}</p>
+                    <p className="text-sm text-muted-foreground">{g.email}</p>
+                  </div>
+                  <div className="flex gap-2 text-xs">
+                    <Badge variant="secondary">{suoiCampi.length} campi</Badge>
+                    <Badge variant="secondary">{sue.length} prenotazioni</Badge>
+                    <Badge variant="secondary">
+                      {sue.filter((p) => p.stato === "in_attesa").length} in attesa
+                    </Badge>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-2">
+                  {sue.length === 0 && (
+                    <p className="text-sm text-muted-foreground">Nessuna prenotazione sui suoi campi.</p>
+                  )}
+                  {sue.slice(0, 8).map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/30 px-4 py-2.5 text-sm"
+                    >
+                      <span>
+                        <strong>{p.campi?.nome}</strong> · {p.data} · {p.ora} ·{" "}
+                        {p.nome_contatto || nomeUtente(p.user_id)}
+                      </span>
+                      <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </TabsContent>
 
         <TabsContent value="campi" className="mt-6 space-y-3">
@@ -206,9 +329,8 @@ function AreaAdmin() {
                 <p className="font-semibold">{c.nome}</p>
                 <p className="text-sm text-muted-foreground">
                   {c.citta} · {c.tipo} · {c.prezzo_ora}€/ora ·{" "}
-                  {c.owner_id
-                    ? `gestore: ${utenti.find((u) => u.id === c.owner_id)?.nome ?? "assegnato"}`
-                    : "nessun gestore"}
+                  {c.owner_id ? `gestore: ${nomeUtente(c.owner_id)}` : "nessun gestore"} ·{" "}
+                  {prenotazioni.filter((p) => p.campo_id === c.id).length} prenotazioni
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -218,7 +340,7 @@ function AreaAdmin() {
                   onChange={(e) => assegnaCampo.mutate({ id: c.id, ownerId: e.target.value })}
                 >
                   <option value="">Assegna gestore…</option>
-                  {utenti.map((u) => (
+                  {gestori.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.nome}
                     </option>
@@ -230,6 +352,32 @@ function AreaAdmin() {
                   onCheckedChange={(v) => togglePubblicato.mutate({ id: c.id, pubblicato: v })}
                 />
               </div>
+            </div>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="prenotazioni" className="mt-6 space-y-3">
+          {prenotazioni.length === 0 && (
+            <p className="text-sm text-muted-foreground">Nessuna prenotazione registrata.</p>
+          )}
+          {prenotazioni.map((p) => (
+            <div
+              key={p.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+            >
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {p.campi?.nome} <span className="font-normal text-muted-foreground">· {p.campi?.citta}</span>
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {p.data} · {p.ora} · {p.giocatori} giocatori · giocatore:{" "}
+                  {p.nome_contatto || nomeUtente(p.user_id)}
+                  {p.telefono_contatto ? ` (${p.telefono_contatto})` : ""} · gestore:{" "}
+                  {p.campi?.owner_id ? nomeUtente(p.campi.owner_id) : "non assegnato"}
+                </p>
+                {p.note && <p className="mt-1 text-sm italic text-muted-foreground">“{p.note}”</p>}
+              </div>
+              <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
             </div>
           ))}
         </TabsContent>
@@ -283,5 +431,28 @@ function AreaAdmin() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function StatCardLink({
+  label,
+  value,
+  icon,
+  onClick,
+}: {
+  label: string;
+  value: number;
+  icon: React.ComponentType<{ className?: string }>;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="rounded-2xl text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`Vedi ${label}`}
+    >
+      <StatCard label={label} value={value} icon={icon} />
+    </button>
   );
 }
