@@ -302,8 +302,8 @@ function AreaGestore() {
                     </div>
                   ))}
                   {FASCE_ORARIE.map((f) => (
-                    <>
-                      <div key={f} className="flex items-center text-xs font-semibold text-muted-foreground">
+                    <Fragment key={f}>
+                      <div className="flex items-center text-xs font-semibold text-muted-foreground">
                         {f}
                       </div>
                       {giorni.map((g) => {
@@ -316,17 +316,21 @@ function AreaGestore() {
                             ? "bg-destructive/12 text-destructive border-destructive/30"
                             : "bg-warning/20 text-warning-foreground border-warning/40";
                         return (
-                          <div
+                          <button
+                            type="button"
                             key={g.iso + f}
+                            disabled={!p}
+                            onClick={() => p && setSlotSel(p.id)}
                             title={p ? `${p.nome_contatto} · ${STATO_LABEL[p.stato]}` : "Libero"}
-                            className={`grid h-9 place-items-center rounded-lg border text-[11px] font-semibold ${cls}`}
+                            className={`grid h-9 place-items-center rounded-lg border text-[11px] font-semibold ${cls} ${p ? "cursor-pointer" : "cursor-default"}`}
                           >
                             {!p ? "Libero" : p.stato === "confermata" ? "Occupato" : "Attesa"}
-                          </div>
+                          </button>
                         );
                       })}
-                    </>
+                    </Fragment>
                   ))}
+
                 </div>
               </div>
             )}
