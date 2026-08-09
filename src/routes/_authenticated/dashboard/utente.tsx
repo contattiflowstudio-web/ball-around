@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Clock, MapPin, Star, Trophy } from "lucide-react";
+import { Fragment } from "react";
 import { toast } from "sonner";
 
 import { StatCard } from "@/components/StatCard";
@@ -10,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE } from "@/config/site";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { STATO_LABEL, statoVariant } from "@/lib/prenotazioni";
+import { FASCE_ORARIE, prossimiGiorni, STATO_LABEL, statoVariant } from "@/lib/prenotazioni";
 
 export const Route = createFileRoute("/_authenticated/dashboard/utente")({
   head: () => ({
