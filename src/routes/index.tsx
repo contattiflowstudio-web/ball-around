@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, ShieldCheck, Sparkles, Star, Trophy, Users, Z
 
 import heroImg from "@/assets/hero-campo.jpg";
 import { CampoCard } from "@/components/CampoCard";
-import { FloatingBalls } from "@/components/FootballDecor";
+
 import { SearchBar } from "@/components/SearchBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,7 @@ function Home() {
           className="absolute inset-0 -z-10 size-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/75 via-black/60 to-black/85" />
-        <FloatingBalls />
+        
 
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-24 text-center sm:px-6 sm:pt-32">
           <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
