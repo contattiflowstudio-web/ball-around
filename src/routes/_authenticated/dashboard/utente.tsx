@@ -72,6 +72,8 @@ function AreaUtente() {
   const spesa = prenotazioni
     .filter((p) => p.stato === "confermata")
     .reduce((s, p) => s + (p.campi?.prezzo_ora ?? 0), 0);
+  const giorni = prossimiGiorni(7);
+
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
