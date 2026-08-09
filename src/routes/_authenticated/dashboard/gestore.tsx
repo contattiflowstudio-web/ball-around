@@ -336,6 +336,43 @@ function AreaGestore() {
                 </div>
               </div>
             )}
+            {dettaglio && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4">
+                <div>
+                  <p className="font-semibold">{dettaglio.nome_contatto || "Giocatore"}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {dettaglio.campi?.nome} · {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori
+                    {dettaglio.telefono_contatto ? ` · ${dettaglio.telefono_contatto}` : ""}
+                  </p>
+                  {dettaglio.note && (
+                    <p className="mt-1 text-sm italic text-muted-foreground">“{dettaglio.note}”</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={statoVariant(dettaglio.stato)}>
+                    {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
+                  </Badge>
+                  {dettaglio.stato === "in_attesa" && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="hero"
+                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                      >
+                        <Check /> Accetta
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                      >
+                        <X /> Rifiuta
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </TabsContent>
 
