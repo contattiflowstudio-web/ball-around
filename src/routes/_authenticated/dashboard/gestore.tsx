@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Inbox, LayoutGrid, Plus, TrendingUp, X } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
 import { StatCard } from "@/components/StatCard";
@@ -168,7 +168,9 @@ function AreaGestore() {
   const confermate = prenotazioni.filter((p) => p.stato === "confermata");
   const giorni = prossimiGiorni(7);
   const [campoCal, setCampoCal] = useState<string | null>(null);
+  const [slotSel, setSlotSel] = useState<string | null>(null);
   const calId = campoCal ?? campi[0]?.id ?? null;
+  const dettaglio = prenotazioni.find((p) => p.id === slotSel) ?? null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -302,8 +304,8 @@ function AreaGestore() {
                     </div>
                   ))}
                   {FASCE_ORARIE.map((f) => (
-                    <>
-                      <div key={f} className="flex items-center text-xs font-semibold text-muted-foreground">
+                    <Fragment key={f}>
+                      <div className="flex items-center text-xs font-semibold text-muted-foreground">
                         {f}
                       </div>
                       {giorni.map((g) => {
@@ -316,17 +318,58 @@ function AreaGestore() {
                             ? "bg-destructive/12 text-destructive border-destructive/30"
                             : "bg-warning/20 text-warning-foreground border-warning/40";
                         return (
-                          <div
+                          <button
+                            type="button"
                             key={g.iso + f}
+                            disabled={!p}
+                            onClick={() => p && setSlotSel(p.id)}
                             title={p ? `${p.nome_contatto} · ${STATO_LABEL[p.stato]}` : "Libero"}
-                            className={`grid h-9 place-items-center rounded-lg border text-[11px] font-semibold ${cls}`}
+                            className={`grid h-9 place-items-center rounded-lg border text-[11px] font-semibold ${cls} ${p ? "cursor-pointer" : "cursor-default"}`}
                           >
                             {!p ? "Libero" : p.stato === "confermata" ? "Occupato" : "Attesa"}
-                          </div>
+                          </button>
                         );
                       })}
-                    </>
+                    </Fragment>
                   ))}
+
+                </div>
+              </div>
+            )}
+            {dettaglio && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4">
+                <div>
+                  <p className="font-semibold">{dettaglio.nome_contatto || "Giocatore"}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {dettaglio.campi?.nome} · {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori
+                    {dettaglio.telefono_contatto ? ` · ${dettaglio.telefono_contatto}` : ""}
+                  </p>
+                  {dettaglio.note && (
+                    <p className="mt-1 text-sm italic text-muted-foreground">“{dettaglio.note}”</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={statoVariant(dettaglio.stato)}>
+                    {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
+                  </Badge>
+                  {dettaglio.stato === "in_attesa" && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="hero"
+                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                      >
+                        <Check /> Accetta
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                      >
+                        <X /> Rifiuta
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             )}

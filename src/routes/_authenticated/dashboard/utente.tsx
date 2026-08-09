@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Clock, MapPin, Star, Trophy } from "lucide-react";
+import { Fragment } from "react";
 import { toast } from "sonner";
 
 import { StatCard } from "@/components/StatCard";
@@ -10,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE } from "@/config/site";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { STATO_LABEL, statoVariant } from "@/lib/prenotazioni";
+import { FASCE_ORARIE, prossimiGiorni, STATO_LABEL, statoVariant } from "@/lib/prenotazioni";
 
 export const Route = createFileRoute("/_authenticated/dashboard/utente")({
   head: () => ({
@@ -71,6 +72,8 @@ function AreaUtente() {
   const spesa = prenotazioni
     .filter((p) => p.stato === "confermata")
     .reduce((s, p) => s + (p.campi?.prezzo_ora ?? 0), 0);
+  const giorni = prossimiGiorni(7);
+
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -89,6 +92,7 @@ function AreaUtente() {
       <Tabs defaultValue="prossime" className="mt-8">
         <TabsList>
           <TabsTrigger value="prossime">Prossime</TabsTrigger>
+          <TabsTrigger value="calendario">Calendario</TabsTrigger>
           <TabsTrigger value="storico">Storico</TabsTrigger>
         </TabsList>
 
@@ -105,6 +109,51 @@ function AreaUtente() {
           {prossime.map((p) => (
             <Card key={p.id} p={p} onAnnulla={() => annulla.mutate(p.id)} />
           ))}
+        </TabsContent>
+
+        <TabsContent value="calendario" className="mt-6">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+            <p className="mb-4 text-sm text-muted-foreground">
+              I tuoi prossimi 7 giorni: le celle colorate sono le tue prenotazioni.
+            </p>
+            <div className="overflow-x-auto">
+              <div className="grid min-w-[620px] grid-cols-[64px_repeat(7,1fr)] gap-1.5">
+                <div />
+                {giorni.map((g) => (
+                  <div
+                    key={g.iso}
+                    className="pb-1 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground"
+                  >
+                    {g.label}
+                  </div>
+                ))}
+                {FASCE_ORARIE.map((f) => (
+                  <Fragment key={f}>
+                    <div className="flex items-center text-xs font-semibold text-muted-foreground">{f}</div>
+                    {giorni.map((g) => {
+                      const p = prenotazioni.find(
+                        (x) => x.data === g.iso && x.ora === f && x.stato !== "rifiutata",
+                      );
+                      const cls = !p
+                        ? "border-border bg-muted/30 text-muted-foreground"
+                        : p.stato === "confermata"
+                          ? "bg-success/15 text-success border-success/30"
+                          : "bg-warning/20 text-warning-foreground border-warning/40";
+                      return (
+                        <div
+                          key={g.iso + f}
+                          title={p ? `${p.campi?.nome} · ${STATO_LABEL[p.stato]}` : "Libero"}
+                          className={`grid h-9 place-items-center truncate rounded-lg border px-1 text-[11px] font-semibold ${cls}`}
+                        >
+                          {p ? (p.stato === "confermata" ? "Confermata" : "Attesa") : "—"}
+                        </div>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="storico" className="mt-6 space-y-3">
