@@ -168,7 +168,9 @@ function AreaGestore() {
   const confermate = prenotazioni.filter((p) => p.stato === "confermata");
   const giorni = prossimiGiorni(7);
   const [campoCal, setCampoCal] = useState<string | null>(null);
+  const [slotSel, setSlotSel] = useState<string | null>(null);
   const calId = campoCal ?? campi[0]?.id ?? null;
+  const dettaglio = prenotazioni.find((p) => p.id === slotSel) ?? null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
