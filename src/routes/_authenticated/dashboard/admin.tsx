@@ -356,31 +356,79 @@ function AreaAdmin() {
           ))}
         </TabsContent>
 
-        <TabsContent value="prenotazioni" className="mt-6 space-y-3">
+        <TabsContent value="prenotazioni" className="mt-6 space-y-4">
           {prenotazioni.length === 0 && (
             <p className="text-sm text-muted-foreground">Nessuna prenotazione registrata.</p>
           )}
-          {prenotazioni.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+
+          <div className="flex gap-2">
+            <Button size="sm" variant={vista === "lista" ? "hero" : "outline"} onClick={() => setVista("lista")}>
+              Lista
+            </Button>
+            <Button
+              size="sm"
+              variant={vista === "calendario" ? "hero" : "outline"}
+              onClick={() => setVista("calendario")}
             >
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {p.campi?.nome} <span className="font-normal text-muted-foreground">· {p.campi?.citta}</span>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {p.data} · {p.ora} · {p.giocatori} giocatori · giocatore:{" "}
-                  {p.nome_contatto || nomeUtente(p.user_id)}
-                  {p.telefono_contatto ? ` (${p.telefono_contatto})` : ""} · gestore:{" "}
-                  {p.campi?.owner_id ? nomeUtente(p.campi.owner_id) : "non assegnato"}
-                </p>
-                {p.note && <p className="mt-1 text-sm italic text-muted-foreground">“{p.note}”</p>}
+              <CalendarDays /> Calendario mensile
+            </Button>
+          </div>
+
+          {vista === "calendario" && (
+            <>
+              <CalendarioMensile
+                eventi={prenotazioni.map((p) => ({
+                  id: p.id,
+                  data: p.data,
+                  ora: p.ora,
+                  stato: p.stato,
+                  titolo: p.campi?.nome ?? "Campo",
+                  sottotitolo: p.nome_contatto,
+                }))}
+                onSelect={(id) => setSelezionata(id)}
+              />
+              {dettaglio && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {dettaglio.campi?.nome}{" "}
+                      <span className="font-normal text-muted-foreground">· {dettaglio.campi?.citta}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori ·{" "}
+                      {dettaglio.nome_contatto || nomeUtente(dettaglio.user_id)}
+                      {dettaglio.telefono_contatto ? ` (${dettaglio.telefono_contatto})` : ""}
+                    </p>
+                  </div>
+                  <AzioniPrenotazione p={dettaglio} />
+                </div>
+              )}
+            </>
+          )}
+
+          {vista === "lista" &&
+            prenotazioni.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {p.campi?.nome} <span className="font-normal text-muted-foreground">· {p.campi?.citta}</span>
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {p.data} · {p.ora} · {p.giocatori} giocatori · giocatore:{" "}
+                    {p.nome_contatto || nomeUtente(p.user_id)}
+                    {p.telefono_contatto ? ` (${p.telefono_contatto})` : ""} · gestore:{" "}
+                    {p.campi?.owner_id ? nomeUtente(p.campi.owner_id) : "non assegnato"}
+                  </p>
+                  {p.note && <p className="mt-1 text-sm italic text-muted-foreground">“{p.note}”</p>}
+                </div>
+                <AzioniPrenotazione p={p} />
               </div>
-              <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
-            </div>
-          ))}
+            ))}
         </TabsContent>
+
 
         <TabsContent value="recensioni" className="mt-6 space-y-3">
           {recensioni.map((r) => (
