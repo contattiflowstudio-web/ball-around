@@ -527,6 +527,13 @@ function AreaAdmin() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <ModificaPrenotazione
+        prenotazione={inModifica}
+        open={!!inModifica}
+        onOpenChange={(v) => !v && setModificaId(null)}
+        invalidateKeys={["admin-prenotazioni", "prenotazioni-gestore", "mie-prenotazioni", "slot"]}
+      />
     </div>
   );
 }
