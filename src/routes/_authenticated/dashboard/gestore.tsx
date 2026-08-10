@@ -356,33 +356,89 @@ function AreaGestore() {
                     <p className="mt-1 text-sm italic text-muted-foreground">“{dettaglio.note}”</p>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={statoVariant(dettaglio.stato)}>
                     {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
                   </Badge>
-                  {dettaglio.stato === "in_attesa" && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="hero"
-                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
-                      >
-                        <Check /> Accetta
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
-                      >
-                        <X /> Rifiuta
-                      </Button>
-                    </>
+                  {dettaglio.stato !== "confermata" && (
+                    <Button
+                      size="sm"
+                      variant="hero"
+                      onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                    >
+                      <Check /> Accetta
+                    </Button>
                   )}
+                  {dettaglio.stato !== "rifiutata" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                    >
+                      <X /> Rifiuta
+                    </Button>
+                  )}
+                  <Button size="sm" variant="soft" onClick={() => setModificaId(dettaglio.id)}>
+                    <Pencil /> Modifica
+                  </Button>
                 </div>
               </div>
             )}
           </div>
         </TabsContent>
+
+        <TabsContent value="mese" className="mt-6 space-y-4">
+          <CalendarioMensile
+            eventi={prenotazioni.map((p) => ({
+              id: p.id,
+              data: p.data,
+              ora: p.ora,
+              stato: p.stato,
+              titolo: p.nome_contatto || "Giocatore",
+              sottotitolo: p.campi?.nome,
+            }))}
+            onSelect={(id) => setSlotSel(id)}
+          />
+          {dettaglio && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+              <div>
+                <p className="font-semibold">{dettaglio.nome_contatto || "Giocatore"}</p>
+                <p className="text-sm text-muted-foreground">
+                  {dettaglio.campi?.nome} · {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori
+                  {dettaglio.telefono_contatto ? ` · ${dettaglio.telefono_contatto}` : ""}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={statoVariant(dettaglio.stato)}>
+                  {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
+                </Badge>
+                {dettaglio.stato !== "confermata" && (
+                  <Button
+                    size="sm"
+                    variant="hero"
+                    onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                  >
+                    <Check /> Accetta
+                  </Button>
+                )}
+                {dettaglio.stato !== "rifiutata" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                  >
+                    <X /> Rifiuta
+                  </Button>
+                )}
+                <Button size="sm" variant="soft" onClick={() => setModificaId(dettaglio.id)}>
+                  <Pencil /> Modifica
+                </Button>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+
 
         <TabsContent value="campi" className="mt-6 grid gap-6 md:grid-cols-2">
           {campi.length === 0 && (
