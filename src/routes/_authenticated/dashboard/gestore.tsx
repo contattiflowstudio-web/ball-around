@@ -264,18 +264,21 @@ function AreaGestore() {
                 </p>
                 {r.note && <p className="mt-1 text-sm italic text-muted-foreground">“{r.note}”</p>}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={statoVariant(r.stato)}>{STATO_LABEL[r.stato] ?? r.stato}</Badge>
-                {r.stato === "in_attesa" && (
-                  <>
-                    <Button size="sm" variant="hero" onClick={() => aggiorna.mutate({ id: r.id, stato: "confermata" })}>
-                      <Check /> Accetta
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => aggiorna.mutate({ id: r.id, stato: "rifiutata" })}>
-                      <X /> Rifiuta
-                    </Button>
-                  </>
+                {r.stato !== "confermata" && (
+                  <Button size="sm" variant="hero" onClick={() => aggiorna.mutate({ id: r.id, stato: "confermata" })}>
+                    <Check /> Accetta
+                  </Button>
                 )}
+                {r.stato !== "rifiutata" && (
+                  <Button size="sm" variant="outline" onClick={() => aggiorna.mutate({ id: r.id, stato: "rifiutata" })}>
+                    <X /> Rifiuta
+                  </Button>
+                )}
+                <Button size="sm" variant="soft" onClick={() => setModificaId(r.id)}>
+                  <Pencil /> Modifica
+                </Button>
               </div>
             </div>
           ))}
