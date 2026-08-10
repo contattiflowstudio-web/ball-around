@@ -9,7 +9,7 @@ export type EventoCalendario = {
   ora: string;
   stato: string;
   titolo: string;
-  sottotitolo?: string;
+  sottotitolo?: string | undefined;
 };
 
 const MESI = [
