@@ -194,6 +194,18 @@ function AreaAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const aggiornaStato = useMutation({
+    mutationFn: async ({ id, stato }: { id: string; stato: string }) => {
+      const { error } = await supabase.from("prenotazioni").update({ stato }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Prenotazione aggiornata");
+      void qc.invalidateQueries({ queryKey: ["admin-prenotazioni"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
@@ -207,6 +219,28 @@ function AreaAdmin() {
 
   const gestori = utenti.filter((u) => u.ruoli.includes("gestore"));
   const nomeUtente = (id: string | null) => utenti.find((u) => u.id === id)?.nome ?? "—";
+  const dettaglio = prenotazioni.find((p) => p.id === selezionata) ?? null;
+  const inModifica = prenotazioni.find((p) => p.id === modificaId) ?? null;
+
+  const AzioniPrenotazione = ({ p }: { p: PrenotazioneAdmin }) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
+      {p.stato !== "confermata" && (
+        <Button size="sm" variant="hero" onClick={() => aggiornaStato.mutate({ id: p.id, stato: "confermata" })}>
+          <Check /> Conferma
+        </Button>
+      )}
+      {p.stato !== "rifiutata" && (
+        <Button size="sm" variant="outline" onClick={() => aggiornaStato.mutate({ id: p.id, stato: "rifiutata" })}>
+          <X /> Rifiuta
+        </Button>
+      )}
+      <Button size="sm" variant="soft" onClick={() => setModificaId(p.id)}>
+        <Pencil /> Modifica
+      </Button>
+    </div>
+  );
+
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
