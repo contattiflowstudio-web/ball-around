@@ -5,6 +5,7 @@ import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
 import { CalendarioMensile } from "@/components/CalendarioMensile";
+import { GestioneTornei } from "@/components/GestioneTornei";
 import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
