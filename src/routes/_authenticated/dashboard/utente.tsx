@@ -94,6 +94,7 @@ function AreaUtente() {
           <TabsTrigger value="prossime">Prossime</TabsTrigger>
           <TabsTrigger value="calendario">Calendario</TabsTrigger>
           <TabsTrigger value="storico">Storico</TabsTrigger>
+          <TabsTrigger value="community">Community e tornei</TabsTrigger>
         </TabsList>
 
         <TabsContent value="prossime" className="mt-6 space-y-3">
