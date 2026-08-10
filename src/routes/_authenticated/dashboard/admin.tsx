@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import { CalendarioMensile } from "@/components/CalendarioMensile";
 import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
+import { GestioneTornei, PanoramicaPartite } from "@/components/GestioneTornei";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
