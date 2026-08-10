@@ -4,6 +4,7 @@ import { CalendarDays, Clock, MapPin, Star, Trophy } from "lucide-react";
 import { Fragment } from "react";
 import { toast } from "sonner";
 
+import { MieAttivita } from "@/components/MieAttivita";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
