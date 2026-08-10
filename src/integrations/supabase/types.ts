@@ -89,6 +89,103 @@ export type Database = {
         }
         Relationships: []
       }
+      partite: {
+        Row: {
+          campo_id: string | null
+          contatto: string
+          created_at: string
+          data: string
+          id: string
+          livello: string
+          note: string
+          ora: string
+          organizzatore_id: string | null
+          organizzatore_nome: string
+          posti_totali: number
+          ruolo_cercato: string
+          titolo: string
+          updated_at: string
+          zona: string
+        }
+        Insert: {
+          campo_id?: string | null
+          contatto?: string
+          created_at?: string
+          data: string
+          id?: string
+          livello?: string
+          note?: string
+          ora: string
+          organizzatore_id?: string | null
+          organizzatore_nome?: string
+          posti_totali?: number
+          ruolo_cercato?: string
+          titolo: string
+          updated_at?: string
+          zona?: string
+        }
+        Update: {
+          campo_id?: string | null
+          contatto?: string
+          created_at?: string
+          data?: string
+          id?: string
+          livello?: string
+          note?: string
+          ora?: string
+          organizzatore_id?: string | null
+          organizzatore_nome?: string
+          posti_totali?: number
+          ruolo_cercato?: string
+          titolo?: string
+          updated_at?: string
+          zona?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partite_campo_id_fkey"
+            columns: ["campo_id"]
+            isOneToOne: false
+            referencedRelation: "campi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partite_iscrizioni: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          partita_id: string
+          telefono: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome?: string
+          partita_id: string
+          telefono?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          partita_id?: string
+          telefono?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partite_iscrizioni_partita_id_fkey"
+            columns: ["partita_id"]
+            isOneToOne: false
+            referencedRelation: "partite"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prenotazioni: {
         Row: {
           campo_id: string
@@ -197,6 +294,112 @@ export type Database = {
             columns: ["campo_id"]
             isOneToOne: false
             referencedRelation: "campi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tornei: {
+        Row: {
+          campo_id: string | null
+          created_at: string
+          data_fine: string | null
+          data_inizio: string
+          descrizione: string
+          formato: string
+          id: string
+          nome: string
+          owner_id: string | null
+          premi: string
+          pubblicato: boolean
+          quota: number
+          regolamento: string
+          squadre_max: number
+          updated_at: string
+        }
+        Insert: {
+          campo_id?: string | null
+          created_at?: string
+          data_fine?: string | null
+          data_inizio: string
+          descrizione?: string
+          formato?: string
+          id?: string
+          nome: string
+          owner_id?: string | null
+          premi?: string
+          pubblicato?: boolean
+          quota?: number
+          regolamento?: string
+          squadre_max?: number
+          updated_at?: string
+        }
+        Update: {
+          campo_id?: string | null
+          created_at?: string
+          data_fine?: string | null
+          data_inizio?: string
+          descrizione?: string
+          formato?: string
+          id?: string
+          nome?: string
+          owner_id?: string | null
+          premi?: string
+          pubblicato?: boolean
+          quota?: number
+          regolamento?: string
+          squadre_max?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tornei_campo_id_fkey"
+            columns: ["campo_id"]
+            isOneToOne: false
+            referencedRelation: "campi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tornei_iscrizioni: {
+        Row: {
+          created_at: string
+          id: string
+          nome_squadra: string
+          referente: string
+          stato: string
+          telefono: string
+          torneo_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome_squadra: string
+          referente?: string
+          stato?: string
+          telefono?: string
+          torneo_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome_squadra?: string
+          referente?: string
+          stato?: string
+          telefono?: string
+          torneo_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tornei_iscrizioni_torneo_id_fkey"
+            columns: ["torneo_id"]
+            isOneToOne: false
+            referencedRelation: "tornei"
             referencedColumns: ["id"]
           },
         ]
