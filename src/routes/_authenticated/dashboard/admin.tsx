@@ -1,9 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Building2, CalendarDays, LayoutGrid, MessageSquare, ShieldCheck, Users } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  Check,
+  LayoutGrid,
+  MessageSquare,
+  Pencil,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { CalendarioMensile } from "@/components/CalendarioMensile";
+import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
+import { GestioneTornei, PanoramicaPartite } from "@/components/GestioneTornei";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,6 +71,9 @@ function AreaAdmin() {
   const isAdmin = ruoli.includes("admin");
   const qc = useQueryClient();
   const [tab, setTab] = useState("utenti");
+  const [vista, setVista] = useState<"lista" | "calendario">("lista");
+  const [selezionata, setSelezionata] = useState<string | null>(null);
+  const [modificaId, setModificaId] = useState<string | null>(null);
 
   const { data: utenti = [] } = useQuery({
     queryKey: ["admin-utenti"],
@@ -179,6 +195,18 @@ function AreaAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const aggiornaStato = useMutation({
+    mutationFn: async ({ id, stato }: { id: string; stato: string }) => {
+      const { error } = await supabase.from("prenotazioni").update({ stato }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Prenotazione aggiornata");
+      void qc.invalidateQueries({ queryKey: ["admin-prenotazioni"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
@@ -192,6 +220,28 @@ function AreaAdmin() {
 
   const gestori = utenti.filter((u) => u.ruoli.includes("gestore"));
   const nomeUtente = (id: string | null) => utenti.find((u) => u.id === id)?.nome ?? "—";
+  const dettaglio = prenotazioni.find((p) => p.id === selezionata) ?? null;
+  const inModifica = prenotazioni.find((p) => p.id === modificaId) ?? null;
+
+  const AzioniPrenotazione = ({ p }: { p: PrenotazioneAdmin }) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
+      {p.stato !== "confermata" && (
+        <Button size="sm" variant="hero" onClick={() => aggiornaStato.mutate({ id: p.id, stato: "confermata" })}>
+          <Check /> Conferma
+        </Button>
+      )}
+      {p.stato !== "rifiutata" && (
+        <Button size="sm" variant="outline" onClick={() => aggiornaStato.mutate({ id: p.id, stato: "rifiutata" })}>
+          <X /> Rifiuta
+        </Button>
+      )}
+      <Button size="sm" variant="soft" onClick={() => setModificaId(p.id)}>
+        <Pencil /> Modifica
+      </Button>
+    </div>
+  );
+
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -223,6 +273,8 @@ function AreaAdmin() {
           <TabsTrigger value="campi">Campi</TabsTrigger>
           <TabsTrigger value="prenotazioni">Prenotazioni</TabsTrigger>
           <TabsTrigger value="recensioni">Recensioni</TabsTrigger>
+          <TabsTrigger value="community">Community</TabsTrigger>
+          <TabsTrigger value="tornei">Tornei</TabsTrigger>
           <TabsTrigger value="sport">Sport e contenuti</TabsTrigger>
         </TabsList>
 
@@ -356,31 +408,79 @@ function AreaAdmin() {
           ))}
         </TabsContent>
 
-        <TabsContent value="prenotazioni" className="mt-6 space-y-3">
+        <TabsContent value="prenotazioni" className="mt-6 space-y-4">
           {prenotazioni.length === 0 && (
             <p className="text-sm text-muted-foreground">Nessuna prenotazione registrata.</p>
           )}
-          {prenotazioni.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+
+          <div className="flex gap-2">
+            <Button size="sm" variant={vista === "lista" ? "hero" : "outline"} onClick={() => setVista("lista")}>
+              Lista
+            </Button>
+            <Button
+              size="sm"
+              variant={vista === "calendario" ? "hero" : "outline"}
+              onClick={() => setVista("calendario")}
             >
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {p.campi?.nome} <span className="font-normal text-muted-foreground">· {p.campi?.citta}</span>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {p.data} · {p.ora} · {p.giocatori} giocatori · giocatore:{" "}
-                  {p.nome_contatto || nomeUtente(p.user_id)}
-                  {p.telefono_contatto ? ` (${p.telefono_contatto})` : ""} · gestore:{" "}
-                  {p.campi?.owner_id ? nomeUtente(p.campi.owner_id) : "non assegnato"}
-                </p>
-                {p.note && <p className="mt-1 text-sm italic text-muted-foreground">“{p.note}”</p>}
+              <CalendarDays /> Calendario mensile
+            </Button>
+          </div>
+
+          {vista === "calendario" && (
+            <>
+              <CalendarioMensile
+                eventi={prenotazioni.map((p) => ({
+                  id: p.id,
+                  data: p.data,
+                  ora: p.ora,
+                  stato: p.stato,
+                  titolo: p.campi?.nome ?? "Campo",
+                  sottotitolo: p.nome_contatto,
+                }))}
+                onSelect={(id) => setSelezionata(id)}
+              />
+              {dettaglio && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {dettaglio.campi?.nome}{" "}
+                      <span className="font-normal text-muted-foreground">· {dettaglio.campi?.citta}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori ·{" "}
+                      {dettaglio.nome_contatto || nomeUtente(dettaglio.user_id)}
+                      {dettaglio.telefono_contatto ? ` (${dettaglio.telefono_contatto})` : ""}
+                    </p>
+                  </div>
+                  <AzioniPrenotazione p={dettaglio} />
+                </div>
+              )}
+            </>
+          )}
+
+          {vista === "lista" &&
+            prenotazioni.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {p.campi?.nome} <span className="font-normal text-muted-foreground">· {p.campi?.citta}</span>
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {p.data} · {p.ora} · {p.giocatori} giocatori · giocatore:{" "}
+                    {p.nome_contatto || nomeUtente(p.user_id)}
+                    {p.telefono_contatto ? ` (${p.telefono_contatto})` : ""} · gestore:{" "}
+                    {p.campi?.owner_id ? nomeUtente(p.campi.owner_id) : "non assegnato"}
+                  </p>
+                  {p.note && <p className="mt-1 text-sm italic text-muted-foreground">“{p.note}”</p>}
+                </div>
+                <AzioniPrenotazione p={p} />
               </div>
-              <Badge variant={statoVariant(p.stato)}>{STATO_LABEL[p.stato] ?? p.stato}</Badge>
-            </div>
-          ))}
+            ))}
         </TabsContent>
+
 
         <TabsContent value="recensioni" className="mt-6 space-y-3">
           {recensioni.map((r) => (
@@ -402,6 +502,14 @@ function AreaAdmin() {
               </div>
             </div>
           ))}
+        </TabsContent>
+
+        <TabsContent value="community" className="mt-6">
+          <PanoramicaPartite />
+        </TabsContent>
+
+        <TabsContent value="tornei" className="mt-6">
+          <GestioneTornei scope="admin" campi={campi} ownerId={user?.id} />
         </TabsContent>
 
         <TabsContent value="sport" className="mt-6 grid gap-4 md:grid-cols-2">
@@ -430,6 +538,13 @@ function AreaAdmin() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <ModificaPrenotazione
+        prenotazione={inModifica}
+        open={!!inModifica}
+        onOpenChange={(v) => !v && setModificaId(null)}
+        invalidateKeys={["admin-prenotazioni", "prenotazioni-gestore", "mie-prenotazioni", "slot"]}
+      />
     </div>
   );
 }

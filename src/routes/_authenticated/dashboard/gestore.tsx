@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Inbox, LayoutGrid, Plus, TrendingUp, X } from "lucide-react";
+import { Check, Inbox, LayoutGrid, Pencil, Plus, TrendingUp, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
+import { CalendarioMensile } from "@/components/CalendarioMensile";
+import { GestioneTornei } from "@/components/GestioneTornei";
+import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -169,8 +172,10 @@ function AreaGestore() {
   const giorni = prossimiGiorni(7);
   const [campoCal, setCampoCal] = useState<string | null>(null);
   const [slotSel, setSlotSel] = useState<string | null>(null);
+  const [modificaId, setModificaId] = useState<string | null>(null);
   const calId = campoCal ?? campi[0]?.id ?? null;
   const dettaglio = prenotazioni.find((p) => p.id === slotSel) ?? null;
+  const inModifica = prenotazioni.find((p) => p.id === modificaId) ?? null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -239,8 +244,10 @@ function AreaGestore() {
       <Tabs defaultValue="richieste" className="mt-8">
         <TabsList className="flex-wrap">
           <TabsTrigger value="richieste">Richieste</TabsTrigger>
-          <TabsTrigger value="calendario">Calendario</TabsTrigger>
+          <TabsTrigger value="calendario">Settimana</TabsTrigger>
+          <TabsTrigger value="mese">Mese</TabsTrigger>
           <TabsTrigger value="campi">I miei campi</TabsTrigger>
+          <TabsTrigger value="tornei">Tornei</TabsTrigger>
         </TabsList>
 
         <TabsContent value="richieste" className="mt-6 space-y-3">
@@ -262,18 +269,21 @@ function AreaGestore() {
                 </p>
                 {r.note && <p className="mt-1 text-sm italic text-muted-foreground">“{r.note}”</p>}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={statoVariant(r.stato)}>{STATO_LABEL[r.stato] ?? r.stato}</Badge>
-                {r.stato === "in_attesa" && (
-                  <>
-                    <Button size="sm" variant="hero" onClick={() => aggiorna.mutate({ id: r.id, stato: "confermata" })}>
-                      <Check /> Accetta
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => aggiorna.mutate({ id: r.id, stato: "rifiutata" })}>
-                      <X /> Rifiuta
-                    </Button>
-                  </>
+                {r.stato !== "confermata" && (
+                  <Button size="sm" variant="hero" onClick={() => aggiorna.mutate({ id: r.id, stato: "confermata" })}>
+                    <Check /> Accetta
+                  </Button>
                 )}
+                {r.stato !== "rifiutata" && (
+                  <Button size="sm" variant="outline" onClick={() => aggiorna.mutate({ id: r.id, stato: "rifiutata" })}>
+                    <X /> Rifiuta
+                  </Button>
+                )}
+                <Button size="sm" variant="soft" onClick={() => setModificaId(r.id)}>
+                  <Pencil /> Modifica
+                </Button>
               </div>
             </div>
           ))}
@@ -348,33 +358,89 @@ function AreaGestore() {
                     <p className="mt-1 text-sm italic text-muted-foreground">“{dettaglio.note}”</p>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={statoVariant(dettaglio.stato)}>
                     {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
                   </Badge>
-                  {dettaglio.stato === "in_attesa" && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="hero"
-                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
-                      >
-                        <Check /> Accetta
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
-                      >
-                        <X /> Rifiuta
-                      </Button>
-                    </>
+                  {dettaglio.stato !== "confermata" && (
+                    <Button
+                      size="sm"
+                      variant="hero"
+                      onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                    >
+                      <Check /> Accetta
+                    </Button>
                   )}
+                  {dettaglio.stato !== "rifiutata" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                    >
+                      <X /> Rifiuta
+                    </Button>
+                  )}
+                  <Button size="sm" variant="soft" onClick={() => setModificaId(dettaglio.id)}>
+                    <Pencil /> Modifica
+                  </Button>
                 </div>
               </div>
             )}
           </div>
         </TabsContent>
+
+        <TabsContent value="mese" className="mt-6 space-y-4">
+          <CalendarioMensile
+            eventi={prenotazioni.map((p) => ({
+              id: p.id,
+              data: p.data,
+              ora: p.ora,
+              stato: p.stato,
+              titolo: p.nome_contatto || "Giocatore",
+              sottotitolo: p.campi?.nome,
+            }))}
+            onSelect={(id) => setSlotSel(id)}
+          />
+          {dettaglio && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+              <div>
+                <p className="font-semibold">{dettaglio.nome_contatto || "Giocatore"}</p>
+                <p className="text-sm text-muted-foreground">
+                  {dettaglio.campi?.nome} · {dettaglio.data} · {dettaglio.ora} · {dettaglio.giocatori} giocatori
+                  {dettaglio.telefono_contatto ? ` · ${dettaglio.telefono_contatto}` : ""}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={statoVariant(dettaglio.stato)}>
+                  {STATO_LABEL[dettaglio.stato] ?? dettaglio.stato}
+                </Badge>
+                {dettaglio.stato !== "confermata" && (
+                  <Button
+                    size="sm"
+                    variant="hero"
+                    onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "confermata" })}
+                  >
+                    <Check /> Accetta
+                  </Button>
+                )}
+                {dettaglio.stato !== "rifiutata" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => aggiorna.mutate({ id: dettaglio.id, stato: "rifiutata" })}
+                  >
+                    <X /> Rifiuta
+                  </Button>
+                )}
+                <Button size="sm" variant="soft" onClick={() => setModificaId(dettaglio.id)}>
+                  <Pencil /> Modifica
+                </Button>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+
 
         <TabsContent value="campi" className="mt-6 grid gap-6 md:grid-cols-2">
           {campi.length === 0 && (
@@ -440,7 +506,20 @@ function AreaGestore() {
             </form>
           ))}
         </TabsContent>
+
+        <TabsContent value="tornei" className="mt-6">
+          <GestioneTornei scope="owner" campi={campi} ownerId={user?.id} />
+        </TabsContent>
       </Tabs>
+
+
+
+      <ModificaPrenotazione
+        prenotazione={inModifica}
+        open={!!inModifica}
+        onOpenChange={(v) => !v && setModificaId(null)}
+        invalidateKeys={["prenotazioni-gestore", "admin-prenotazioni", "mie-prenotazioni", "slot"]}
+      />
     </div>
   );
 }

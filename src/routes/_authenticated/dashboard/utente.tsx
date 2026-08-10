@@ -4,6 +4,7 @@ import { CalendarDays, Clock, MapPin, Star, Trophy } from "lucide-react";
 import { Fragment } from "react";
 import { toast } from "sonner";
 
+import { MieAttivita } from "@/components/MieAttivita";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ function AreaUtente() {
           <TabsTrigger value="prossime">Prossime</TabsTrigger>
           <TabsTrigger value="calendario">Calendario</TabsTrigger>
           <TabsTrigger value="storico">Storico</TabsTrigger>
+          <TabsTrigger value="community">Community e tornei</TabsTrigger>
         </TabsList>
 
         <TabsContent value="prossime" className="mt-6 space-y-3">
@@ -161,6 +163,10 @@ function AreaUtente() {
           {passate.map((p) => (
             <Card key={p.id} p={p} />
           ))}
+        </TabsContent>
+
+        <TabsContent value="community" className="mt-6">
+          <MieAttivita userId={user?.id} />
         </TabsContent>
       </Tabs>
     </div>
