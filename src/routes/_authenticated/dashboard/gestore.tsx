@@ -505,7 +505,13 @@ function AreaGestore() {
             </form>
           ))}
         </TabsContent>
+
+        <TabsContent value="tornei" className="mt-6">
+          <GestioneTornei scope="owner" campi={campi} ownerId={user?.id} />
+        </TabsContent>
       </Tabs>
+
+
 
       <ModificaPrenotazione
         prenotazione={inModifica}
