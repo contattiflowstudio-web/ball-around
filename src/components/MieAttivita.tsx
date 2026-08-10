@@ -80,7 +80,7 @@ export function MieAttivita({ userId }: { userId: string | undefined }) {
           {mieiAnnunci.map((a) => (
             <div key={a.id} className="rounded-xl border border-border/70 bg-muted/30 px-4 py-2.5 text-sm">
               <strong>{a.titolo}</strong> · {a.data} · {a.ora} ·{" "}
-              {a.campi?.nome ?? a.zona || "Campo da definire"}
+              {a.campi?.nome ?? (a.zona || "Campo da definire")}
               <Badge variant="secondary" className="ml-2">
                 tuo annuncio
               </Badge>
