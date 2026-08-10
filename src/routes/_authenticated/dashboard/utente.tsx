@@ -163,6 +163,10 @@ function AreaUtente() {
             <Card key={p.id} p={p} />
           ))}
         </TabsContent>
+
+        <TabsContent value="community" className="mt-6">
+          <MieAttivita userId={user?.id} />
+        </TabsContent>
       </Tabs>
     </div>
   );
