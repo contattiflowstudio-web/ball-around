@@ -246,6 +246,7 @@ function AreaGestore() {
           <TabsTrigger value="calendario">Settimana</TabsTrigger>
           <TabsTrigger value="mese">Mese</TabsTrigger>
           <TabsTrigger value="campi">I miei campi</TabsTrigger>
+          <TabsTrigger value="tornei">Tornei</TabsTrigger>
         </TabsList>
 
         <TabsContent value="richieste" className="mt-6 space-y-3">
