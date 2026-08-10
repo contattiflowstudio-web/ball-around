@@ -505,6 +505,13 @@ function AreaGestore() {
           ))}
         </TabsContent>
       </Tabs>
+
+      <ModificaPrenotazione
+        prenotazione={inModifica}
+        open={!!inModifica}
+        onOpenChange={(v) => !v && setModificaId(null)}
+        invalidateKeys={["prenotazioni-gestore", "admin-prenotazioni", "mie-prenotazioni", "slot"]}
+      />
     </div>
   );
 }
