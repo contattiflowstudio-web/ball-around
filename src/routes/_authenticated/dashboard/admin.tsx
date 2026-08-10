@@ -503,6 +503,14 @@ function AreaAdmin() {
           ))}
         </TabsContent>
 
+        <TabsContent value="community" className="mt-6">
+          <PanoramicaPartite />
+        </TabsContent>
+
+        <TabsContent value="tornei" className="mt-6">
+          <GestioneTornei scope="admin" campi={campi} ownerId={user?.id} />
+        </TabsContent>
+
         <TabsContent value="sport" className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <h2 className="font-display text-lg font-bold">Sport disponibili</h2>
