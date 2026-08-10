@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Inbox, LayoutGrid, Plus, TrendingUp, X } from "lucide-react";
+import { Check, Inbox, LayoutGrid, Pencil, Plus, TrendingUp, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
+import { CalendarioMensile } from "@/components/CalendarioMensile";
+import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
