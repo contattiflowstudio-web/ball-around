@@ -243,7 +243,8 @@ function AreaGestore() {
       <Tabs defaultValue="richieste" className="mt-8">
         <TabsList className="flex-wrap">
           <TabsTrigger value="richieste">Richieste</TabsTrigger>
-          <TabsTrigger value="calendario">Calendario</TabsTrigger>
+          <TabsTrigger value="calendario">Settimana</TabsTrigger>
+          <TabsTrigger value="mese">Mese</TabsTrigger>
           <TabsTrigger value="campi">I miei campi</TabsTrigger>
         </TabsList>
 
