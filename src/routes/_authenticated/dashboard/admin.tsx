@@ -70,6 +70,9 @@ function AreaAdmin() {
   const isAdmin = ruoli.includes("admin");
   const qc = useQueryClient();
   const [tab, setTab] = useState("utenti");
+  const [vista, setVista] = useState<"lista" | "calendario">("lista");
+  const [selezionata, setSelezionata] = useState<string | null>(null);
+  const [modificaId, setModificaId] = useState<string | null>(null);
 
   const { data: utenti = [] } = useQuery({
     queryKey: ["admin-utenti"],
