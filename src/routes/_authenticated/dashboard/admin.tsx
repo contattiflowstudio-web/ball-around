@@ -272,6 +272,8 @@ function AreaAdmin() {
           <TabsTrigger value="campi">Campi</TabsTrigger>
           <TabsTrigger value="prenotazioni">Prenotazioni</TabsTrigger>
           <TabsTrigger value="recensioni">Recensioni</TabsTrigger>
+          <TabsTrigger value="community">Community</TabsTrigger>
+          <TabsTrigger value="tornei">Tornei</TabsTrigger>
           <TabsTrigger value="sport">Sport e contenuti</TabsTrigger>
         </TabsList>
 
