@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { Check, Mail, MapPin, MessageCircle, Phone, Star } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Mail, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getCampo, type CampoPublic, type Recensione as RecensioneT, type SlotOccupato } from "@/lib/campi.functions";
 import { fotoList } from "@/lib/foto";
-import { FASCE_ORARIE, prossimiGiorni } from "@/lib/prenotazioni";
+import { ORARI_COMPLETI, prossimiGiorni } from "@/lib/prenotazioni";
 
 export const Route = createFileRoute("/campo/$slug")({
   loader: async ({ params }) => {
@@ -104,7 +104,11 @@ function PaginaCampo() {
   const [slot, setSlot] = useState<{ data: string; ora: string } | null>(null);
 
   const foto = fotoList(campo.foto);
-  const giorni = prossimiGiorni(7);
+  const [settimana, setSettimana] = useState(0);
+  const inizioSettimana = new Date();
+  inizioSettimana.setDate(inizioSettimana.getDate() + settimana * 7);
+  const giorni = prossimiGiorni(7, inizioSettimana);
+  const adesso = new Date();
   const voto =
     recensioni.length > 0
       ? (recensioni.reduce((s, r) => s + r.voto, 0) / recensioni.length).toFixed(1)
@@ -250,16 +254,19 @@ function PaginaCampo() {
                     {g.label}
                   </div>
                 ))}
-                {FASCE_ORARIE.map((f) => (
+                {ORARI_COMPLETI.map((f) => (
                   <div key={f} className="contents">
                     <div className="flex items-center text-xs font-semibold text-muted-foreground">{f}</div>
                     {giorni.map((g) => {
                       const stato = statoSlot(g.iso, f);
+                      const passato = new Date(`${g.iso}T${f}:00`) < adesso;
                       const selezionato = slot?.data === g.iso && slot.ora === f;
                       const cls =
                         stato === "confermata"
                           ? "bg-destructive/12 text-destructive border-destructive/30"
-                          : stato === "in_attesa"
+                          : passato
+                            ? "border-border bg-muted text-muted-foreground"
+                            : stato === "in_attesa"
                             ? "bg-warning/20 text-warning-foreground border-warning/40"
                             : selezionato
                               ? "bg-primary text-primary-foreground border-primary"
@@ -268,7 +275,7 @@ function PaginaCampo() {
                         <button
                           key={g.iso + f}
                           type="button"
-                          disabled={stato !== "libero"}
+                          disabled={stato !== "libero" || passato}
                           onClick={() => setSlot({ data: g.iso, ora: f })}
                           className={`h-9 rounded-lg border text-[11px] font-semibold transition-colors disabled:cursor-not-allowed ${cls}`}
                         >
@@ -431,7 +438,7 @@ function PaginaCampo() {
                         className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                       >
                         <option value="">Scegli…</option>
-                        {FASCE_ORARIE.map((f) => (
+                        {ORARI_COMPLETI.map((f) => (
                           <option key={f} value={f}>
                             {f}
                           </option>
