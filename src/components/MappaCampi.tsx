@@ -77,7 +77,7 @@ export function MappaCampi({ punti, height = "h-full", indicazioni, posizione, o
       const etichetta = p.prezzo ? `${p.prezzo}€` : p.nome;
       const icon = L.divIcon({
         className: "",
-        html: `<span class="inline-flex items-center rounded-full bg-[hsl(var(--ink))] px-2.5 py-1 text-xs font-bold text-[hsl(var(--ink-foreground))] shadow-lg ring-2 ring-white/80">${etichetta}</span>`,
+        html: `<span style="display:inline-block;white-space:nowrap;transform:translate(-50%,-140%);background:var(--ink);color:var(--ink-foreground);padding:4px 10px;border-radius:9999px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.85)">${etichetta}</span>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
