@@ -232,6 +232,25 @@ function PaginaCampo() {
             <p className="mb-4 mt-1 text-sm text-muted-foreground">
               Orari: {campo.orari} · Prezzo {campo.prezzo_ora}€/ora · seleziona uno slot libero
             </p>
+            <div className="mb-3 flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={settimana === 0}
+                onClick={() => setSettimana((s) => Math.max(0, s - 1))}
+              >
+                <ChevronLeft /> Settimana precedente
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setSettimana((s) => s + 1)}>
+                Settimana successiva <ChevronRight />
+              </Button>
+              {settimana > 0 && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => setSettimana(0)}>
+                  Oggi
+                </Button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-4 pb-3 text-xs font-medium">
               <span className="flex items-center gap-2">
                 <span className="size-3 rounded-full border border-success/30 bg-success/15" /> Libero
