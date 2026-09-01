@@ -53,7 +53,7 @@ export const Route = createFileRoute("/cerca")({
   component: Cerca,
 });
 
-type Ordinamento = "prezzo" | "nome" | "citta";
+type Ordinamento = "prezzo" | "nome" | "citta" | "distanza";
 
 function Cerca() {
   const { q } = Route.useSearch();
