@@ -1,7 +1,7 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { CampoCard } from "@/components/CampoCard";
 import { MappaCampi } from "@/components/MappaCampi";
@@ -16,6 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { SITE } from "@/config/site";
 import { SERVIZI, TIPI_CAMPO } from "@/data/campi";
 import { listCampi } from "@/lib/campi.functions";
+import { distanzaKm } from "@/lib/mappe";
 
 type Search = { q?: string | undefined; vicino?: boolean | undefined };
 
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/cerca")({
 type Ordinamento = "prezzo" | "nome" | "citta" | "distanza";
 
 function Cerca() {
-  const { q } = Route.useSearch();
+  const { q, vicino } = Route.useSearch();
   const { data: campi } = useSuspenseQuery(campiQuery);
 
   const CITTA = useMemo(() => [...new Set(campi.map((c) => c.citta))].sort(), [campi]);
@@ -242,6 +243,9 @@ function Cerca() {
                   <SelectItem value="prezzo">Prezzo</SelectItem>
                   <SelectItem value="nome">Nome</SelectItem>
                   <SelectItem value="citta">Città</SelectItem>
+                  <SelectItem value="distanza" disabled={!posizione}>
+                    Distanza da me
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
