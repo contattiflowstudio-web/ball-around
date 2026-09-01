@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ORARI_COMPLETI } from "@/lib/prenotazioni";
 
 export function SearchBar({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
@@ -68,14 +70,19 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="relative">
-        <Clock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="time"
-          value={ora}
-          onChange={(e) => setOra(e.target.value)}
-          aria-label="Ora"
-          className="h-12 rounded-xl border-0 bg-muted/60 pl-9 text-base"
-        />
+        <Clock className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Select value={ora} onValueChange={setOra}>
+          <SelectTrigger aria-label="Ora" className="h-12 rounded-xl border-0 bg-muted/60 pl-9 text-base">
+            <SelectValue placeholder="Orario" />
+          </SelectTrigger>
+          <SelectContent>
+            {ORARI_COMPLETI.map((o) => (
+              <SelectItem key={o} value={o}>
+                {o}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <Button type="submit" variant="hero" size="lg" className="h-12 md:px-8">
