@@ -237,12 +237,17 @@ function Cerca() {
           <div className="rounded-2xl">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <MapIcon className="size-4" /> Mappa dei risultati
+              {posizione && <span className="font-normal">· ordinati per distanza da te</span>}
             </div>
             <MappaCampi
               height="h-64 sm:h-80"
+              posizione={posizione}
+              onPosizione={setPosizione}
               punti={risultati.map((c) => ({
                 id: c.id,
                 nome: c.nome,
+                slug: c.slug,
+                indirizzo: `${c.indirizzo}, ${c.citta}`,
                 lat: c.lat,
                 lng: c.lng,
                 prezzo: c.prezzo_ora,
