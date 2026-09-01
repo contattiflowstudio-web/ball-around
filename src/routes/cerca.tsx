@@ -70,6 +70,7 @@ function Cerca() {
   const [superfici, setSuperfici] = useState<string[]>([]);
   const [servizi, setServizi] = useState<string[]>([]);
   const [ordine, setOrdine] = useState<Ordinamento>("prezzo");
+  const [posizione, setPosizione] = useState<{ lat: number; lng: number } | null>(null);
 
   const toggle = <T,>(list: T[], set: (v: T[]) => void, value: T) =>
     set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
