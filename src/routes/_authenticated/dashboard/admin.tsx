@@ -21,7 +21,7 @@ import { GestioneTornei, PanoramicaPartite } from "@/components/GestioneTornei";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SITE, SPORTS } from "@/config/site";
 import { useAuth, type Ruolo } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
