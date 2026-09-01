@@ -269,8 +269,8 @@ function AreaAdmin() {
             { id: "campi", label: "Campi", value: campi.length, icon: LayoutGrid },
             { id: "prenotazioni", label: "Prenotazioni", value: prenotazioni.length, icon: CalendarDays },
             { id: "recensioni", label: "Recensioni", value: recensioni.length, icon: MessageSquare },
-            { id: "community", label: "Community", icon: Users },
-            { id: "tornei", label: "Tornei", icon: Trophy },
+            { id: "community", label: "Community", value: conteggi?.partite ?? 0, icon: Users },
+            { id: "tornei", label: "Tornei", value: conteggi?.tornei ?? 0, icon: Trophy },
             { id: "sport", label: "Sport", value: SPORTS.length, icon: ShieldCheck },
           ] as const
         ).map((s) => (
