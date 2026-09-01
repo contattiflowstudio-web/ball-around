@@ -1,7 +1,7 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { CampoCard } from "@/components/CampoCard";
 import { MappaCampi } from "@/components/MappaCampi";
@@ -16,6 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { SITE } from "@/config/site";
 import { SERVIZI, TIPI_CAMPO } from "@/data/campi";
 import { listCampi } from "@/lib/campi.functions";
+import { distanzaKm } from "@/lib/mappe";
 
 type Search = { q?: string | undefined; vicino?: boolean | undefined };
 
@@ -53,10 +54,10 @@ export const Route = createFileRoute("/cerca")({
   component: Cerca,
 });
 
-type Ordinamento = "prezzo" | "nome" | "citta";
+type Ordinamento = "prezzo" | "nome" | "citta" | "distanza";
 
 function Cerca() {
-  const { q } = Route.useSearch();
+  const { q, vicino } = Route.useSearch();
   const { data: campi } = useSuspenseQuery(campiQuery);
 
   const CITTA = useMemo(() => [...new Set(campi.map((c) => c.citta))].sort(), [campi]);
@@ -70,6 +71,7 @@ function Cerca() {
   const [superfici, setSuperfici] = useState<string[]>([]);
   const [servizi, setServizi] = useState<string[]>([]);
   const [ordine, setOrdine] = useState<Ordinamento>("prezzo");
+  const [posizione, setPosizione] = useState<{ lat: number; lng: number } | null>(null);
 
   const toggle = <T,>(list: T[], set: (v: T[]) => void, value: T) =>
     set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -88,9 +90,21 @@ function Cerca() {
     return filtrati.sort((a, b) => {
       if (ordine === "nome") return a.nome.localeCompare(b.nome);
       if (ordine === "citta") return a.citta.localeCompare(b.citta);
+      if (ordine === "distanza" && posizione) {
+        return distanzaKm(posizione, a) - distanzaKm(posizione, b);
+      }
       return a.prezzo_ora - b.prezzo_ora;
     });
-  }, [campi, citta, prezzo, tipi, coperture, superfici, servizi, ordine]);
+  }, [campi, citta, prezzo, tipi, coperture, superfici, servizi, ordine, posizione]);
+
+  // "Vicino a me" dalla barra di ricerca o dal pulsante sulla mappa.
+  useEffect(() => {
+    if (!vicino || posizione || typeof navigator === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setPosizione({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      setOrdine("distanza");
+    });
+  }, [vicino, posizione]);
 
   const reset = () => {
     setCitta("tutte");
@@ -229,6 +243,9 @@ function Cerca() {
                   <SelectItem value="prezzo">Prezzo</SelectItem>
                   <SelectItem value="nome">Nome</SelectItem>
                   <SelectItem value="citta">Città</SelectItem>
+                  <SelectItem value="distanza" disabled={!posizione}>
+                    Distanza da me
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -237,12 +254,17 @@ function Cerca() {
           <div className="rounded-2xl">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <MapIcon className="size-4" /> Mappa dei risultati
+              {posizione && <span className="font-normal">· ordinati per distanza da te</span>}
             </div>
             <MappaCampi
               height="h-64 sm:h-80"
+              posizione={posizione}
+              onPosizione={setPosizione}
               punti={risultati.map((c) => ({
                 id: c.id,
                 nome: c.nome,
+                slug: c.slug,
+                indirizzo: `${c.indirizzo}, ${c.citta}`,
                 lat: c.lat,
                 lng: c.lng,
                 prezzo: c.prezzo_ora,

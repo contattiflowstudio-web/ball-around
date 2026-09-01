@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Pencil,
   ShieldCheck,
+  Trophy,
   Users,
   X,
 } from "lucide-react";
@@ -17,11 +18,10 @@ import { toast } from "sonner";
 import { CalendarioMensile } from "@/components/CalendarioMensile";
 import { ModificaPrenotazione } from "@/components/ModificaPrenotazione";
 import { GestioneTornei, PanoramicaPartite } from "@/components/GestioneTornei";
-import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SITE, SPORTS } from "@/config/site";
 import { useAuth, type Ruolo } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -248,35 +248,32 @@ function AreaAdmin() {
       <h1 className="font-display text-3xl font-extrabold">Pannello admin</h1>
       <p className="mt-1 text-muted-foreground">Controllo completo di {SITE.name}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCardLink label="Utenti" value={utenti.length} icon={Users} onClick={() => setTab("utenti")} />
-        <StatCardLink label="Gestori" value={gestori.length} icon={Building2} onClick={() => setTab("gestori")} />
-        <StatCardLink label="Campi" value={campi.length} icon={LayoutGrid} onClick={() => setTab("campi")} />
-        <StatCardLink
-          label="Prenotazioni"
-          value={prenotazioni.length}
-          icon={CalendarDays}
-          onClick={() => setTab("prenotazioni")}
-        />
-        <StatCardLink
-          label="Recensioni"
-          value={recensioni.length}
-          icon={MessageSquare}
-          onClick={() => setTab("recensioni")}
-        />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {(
+          [
+            { id: "utenti", label: "Utenti", value: utenti.length, icon: Users },
+            { id: "gestori", label: "Gestori", value: gestori.length, icon: Building2 },
+            { id: "campi", label: "Campi", value: campi.length, icon: LayoutGrid },
+            { id: "prenotazioni", label: "Prenotazioni", value: prenotazioni.length, icon: CalendarDays },
+            { id: "recensioni", label: "Recensioni", value: recensioni.length, icon: MessageSquare },
+            { id: "community", label: "Community", icon: Users },
+            { id: "tornei", label: "Tornei", icon: Trophy },
+            { id: "sport", label: "Sport", value: SPORTS.length, icon: ShieldCheck },
+          ] as const
+        ).map((s) => (
+          <SezioneCard
+            key={s.id}
+            label={s.label}
+            value={"value" in s ? s.value : undefined}
+            icon={s.icon}
+            attiva={tab === s.id}
+            onClick={() => setTab(s.id)}
+          />
+        ))}
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="mt-8">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="utenti">Utenti</TabsTrigger>
-          <TabsTrigger value="gestori">Gestori</TabsTrigger>
-          <TabsTrigger value="campi">Campi</TabsTrigger>
-          <TabsTrigger value="prenotazioni">Prenotazioni</TabsTrigger>
-          <TabsTrigger value="recensioni">Recensioni</TabsTrigger>
-          <TabsTrigger value="community">Community</TabsTrigger>
-          <TabsTrigger value="tornei">Tornei</TabsTrigger>
-          <TabsTrigger value="sport">Sport e contenuti</TabsTrigger>
-        </TabsList>
+
 
         <TabsContent value="utenti" className="mt-6 space-y-3">
           <p className="text-sm text-muted-foreground">
@@ -549,25 +546,33 @@ function AreaAdmin() {
   );
 }
 
-function StatCardLink({
+function SezioneCard({
   label,
   value,
-  icon,
+  icon: Icon,
+  attiva,
   onClick,
 }: {
   label: string;
-  value: number;
+  value?: number | undefined;
   icon: React.ComponentType<{ className?: string }>;
+  attiva: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rounded-2xl text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={`Vedi ${label}`}
+      aria-current={attiva ? "page" : undefined}
+      className={`flex h-full flex-col justify-between rounded-2xl border p-4 text-left shadow-card transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        attiva ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/40"
+      }`}
     >
-      <StatCard label={label} value={value} icon={icon} />
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+        <Icon className="size-4 text-primary" />
+      </div>
+      <p className="mt-2 font-display text-2xl font-extrabold">{value ?? "—"}</p>
     </button>
   );
 }
