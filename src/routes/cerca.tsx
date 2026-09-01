@@ -89,9 +89,21 @@ function Cerca() {
     return filtrati.sort((a, b) => {
       if (ordine === "nome") return a.nome.localeCompare(b.nome);
       if (ordine === "citta") return a.citta.localeCompare(b.citta);
+      if (ordine === "distanza" && posizione) {
+        return distanzaKm(posizione, a) - distanzaKm(posizione, b);
+      }
       return a.prezzo_ora - b.prezzo_ora;
     });
-  }, [campi, citta, prezzo, tipi, coperture, superfici, servizi, ordine]);
+  }, [campi, citta, prezzo, tipi, coperture, superfici, servizi, ordine, posizione]);
+
+  // "Vicino a me" dalla barra di ricerca o dal pulsante sulla mappa.
+  useEffect(() => {
+    if (!vicino || posizione || typeof navigator === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setPosizione({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      setOrdine("distanza");
+    });
+  }, [vicino, posizione]);
 
   const reset = () => {
     setCitta("tutte");
