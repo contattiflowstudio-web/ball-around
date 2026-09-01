@@ -248,35 +248,32 @@ function AreaAdmin() {
       <h1 className="font-display text-3xl font-extrabold">Pannello admin</h1>
       <p className="mt-1 text-muted-foreground">Controllo completo di {SITE.name}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCardLink label="Utenti" value={utenti.length} icon={Users} onClick={() => setTab("utenti")} />
-        <StatCardLink label="Gestori" value={gestori.length} icon={Building2} onClick={() => setTab("gestori")} />
-        <StatCardLink label="Campi" value={campi.length} icon={LayoutGrid} onClick={() => setTab("campi")} />
-        <StatCardLink
-          label="Prenotazioni"
-          value={prenotazioni.length}
-          icon={CalendarDays}
-          onClick={() => setTab("prenotazioni")}
-        />
-        <StatCardLink
-          label="Recensioni"
-          value={recensioni.length}
-          icon={MessageSquare}
-          onClick={() => setTab("recensioni")}
-        />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {(
+          [
+            { id: "utenti", label: "Utenti", value: utenti.length, icon: Users },
+            { id: "gestori", label: "Gestori", value: gestori.length, icon: Building2 },
+            { id: "campi", label: "Campi", value: campi.length, icon: LayoutGrid },
+            { id: "prenotazioni", label: "Prenotazioni", value: prenotazioni.length, icon: CalendarDays },
+            { id: "recensioni", label: "Recensioni", value: recensioni.length, icon: MessageSquare },
+            { id: "community", label: "Community", icon: Users },
+            { id: "tornei", label: "Tornei", icon: Trophy },
+            { id: "sport", label: "Sport", value: SPORTS.length, icon: ShieldCheck },
+          ] as const
+        ).map((s) => (
+          <SezioneCard
+            key={s.id}
+            label={s.label}
+            value={"value" in s ? s.value : undefined}
+            icon={s.icon}
+            attiva={tab === s.id}
+            onClick={() => setTab(s.id)}
+          />
+        ))}
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="mt-8">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="utenti">Utenti</TabsTrigger>
-          <TabsTrigger value="gestori">Gestori</TabsTrigger>
-          <TabsTrigger value="campi">Campi</TabsTrigger>
-          <TabsTrigger value="prenotazioni">Prenotazioni</TabsTrigger>
-          <TabsTrigger value="recensioni">Recensioni</TabsTrigger>
-          <TabsTrigger value="community">Community</TabsTrigger>
-          <TabsTrigger value="tornei">Tornei</TabsTrigger>
-          <TabsTrigger value="sport">Sport e contenuti</TabsTrigger>
-        </TabsList>
+
 
         <TabsContent value="utenti" className="mt-6 space-y-3">
           <p className="text-sm text-muted-foreground">
