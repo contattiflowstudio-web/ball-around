@@ -138,6 +138,19 @@ function AreaAdmin() {
     },
   });
 
+  const { data: conteggi } = useQuery({
+    queryKey: ["admin-conteggi"],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const [partite, tornei] = await Promise.all([
+        supabase.from("partite").select("id", { count: "exact", head: true }),
+        supabase.from("tornei").select("id", { count: "exact", head: true }),
+      ]);
+      return { partite: partite.count ?? 0, tornei: tornei.count ?? 0 };
+    },
+  });
+
+
   const setGestore = useMutation({
     mutationFn: async ({ userId, attivo }: { userId: string; attivo: boolean }) => {
       if (attivo) {
