@@ -187,6 +187,13 @@ export type Database = {
             referencedRelation: "partite"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "partite_iscrizioni_partita_id_fkey"
+            columns: ["partita_id"]
+            isOneToOne: false
+            referencedRelation: "partite_partecipanti_publici"
+            referencedColumns: ["partita_id"]
+          },
         ]
       }
       prenotazioni: {
@@ -410,6 +417,13 @@ export type Database = {
             referencedRelation: "tornei"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tornei_iscrizioni_torneo_id_fkey"
+            columns: ["torneo_id"]
+            isOneToOne: false
+            referencedRelation: "tornei_squadre_pubbliche"
+            referencedColumns: ["torneo_id"]
+          },
         ]
       }
       user_roles: {
@@ -436,7 +450,23 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      partite_partecipanti_publici: {
+        Row: {
+          partecipanti: number | null
+          partita_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      tornei_squadre_pubbliche: {
+        Row: {
+          nomi_squadre: string[] | null
+          squadre_iscritte: number | null
+          torneo_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {

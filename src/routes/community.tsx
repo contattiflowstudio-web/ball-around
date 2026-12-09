@@ -67,12 +67,13 @@ type Partita = {
 };
 
 type Iscrizione = { id: string; partita_id: string; user_id: string | null; nome: string };
+type ConteggioPartita = { partita_id: string; partecipanti: number };
 
 const LIVELLI = ["Principiante", "Intermedio", "Avanzato"];
 const RUOLI = ["Chiunque", "Portiere", "Difensore", "Centrocampista", "Attaccante"];
 
 function Community() {
-  const { user, profilo } = useAuth();
+  const { user, profilo, ruoli } = useAuth();
   const qc = useQueryClient();
   const [livello, setLivello] = useState("tutti");
   const [ruolo, setRuolo] = useState("tutti");
@@ -95,8 +96,20 @@ function Community() {
     },
   });
 
+  const { data: conteggi = [] } = useQuery({
+    queryKey: ["partite-conteggi"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("partite_partecipanti_publici")
+        .select("partita_id, partecipanti");
+      if (error) throw error;
+      return (data ?? []) as ConteggioPartita[];
+    },
+  });
+
   const { data: iscrizioni = [] } = useQuery({
-    queryKey: ["partite-iscrizioni"],
+    queryKey: ["partite-iscrizioni", user?.id],
+    enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("partite_iscrizioni")
@@ -119,6 +132,7 @@ function Community() {
     onSuccess: () => {
       toast.success("Ti sei unito alla partita!");
       void qc.invalidateQueries({ queryKey: ["partite-iscrizioni"] });
+      void qc.invalidateQueries({ queryKey: ["partite-conteggi"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -131,6 +145,7 @@ function Community() {
     onSuccess: () => {
       toast.success("Partecipazione annullata");
       void qc.invalidateQueries({ queryKey: ["partite-iscrizioni"] });
+      void qc.invalidateQueries({ queryKey: ["partite-conteggi"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -229,9 +244,14 @@ function Community() {
           <p className="text-sm text-muted-foreground">Nessuna partita aperta con questi filtri.</p>
         )}
         {filtrate.map((p) => {
-          const iscritti = iscrizioni.filter((i) => i.partita_id === p.id);
-          const mia = iscritti.find((i) => i.user_id === user?.id);
-          const rimasti = Math.max(0, p.posti_totali - iscritti.length);
+          const numeroIscritti = conteggi.find((c) => c.partita_id === p.id)?.partecipanti ?? 0;
+          const mia = iscrizioni.find((i) => i.partita_id === p.id && i.user_id === user?.id);
+          const puoVederePartecipanti =
+            !!user && (p.organizzatore_id === user.id || ruoli.includes("admin"));
+          const iscritti = puoVederePartecipanti
+            ? iscrizioni.filter((i) => i.partita_id === p.id)
+            : [];
+          const rimasti = Math.max(0, p.posti_totali - numeroIscritti);
           return (
             <article
               key={p.id}
@@ -353,6 +373,7 @@ function NuovaPartita() {
       toast.success("Annuncio pubblicato nella community!");
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ["partite"] });
+      void qc.invalidateQueries({ queryKey: ["partite-conteggi"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });

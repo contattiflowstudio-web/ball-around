@@ -62,6 +62,12 @@ type IscrizioneTorneo = {
   stato: string;
 };
 
+type RiepilogoTorneo = {
+  torneo_id: string;
+  squadre_iscritte: number;
+  nomi_squadre: string[];
+};
+
 function Tornei() {
   const { user, profilo } = useAuth();
   const qc = useQueryClient();
@@ -82,8 +88,20 @@ function Tornei() {
     },
   });
 
+  const { data: riepiloghi = [] } = useQuery({
+    queryKey: ["tornei-squadre-pubbliche"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tornei_squadre_pubbliche")
+        .select("torneo_id, squadre_iscritte, nomi_squadre");
+      if (error) throw error;
+      return (data ?? []) as RiepilogoTorneo[];
+    },
+  });
+
   const { data: iscrizioni = [] } = useQuery({
-    queryKey: ["tornei-iscrizioni"],
+    queryKey: ["tornei-iscrizioni", user?.id],
+    enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tornei_iscrizioni")
@@ -108,6 +126,7 @@ function Tornei() {
       toast.success("Iscrizione inviata al gestore!");
       setAperto(null);
       void qc.invalidateQueries({ queryKey: ["tornei-iscrizioni"] });
+      void qc.invalidateQueries({ queryKey: ["tornei-squadre-pubbliche"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -120,6 +139,7 @@ function Tornei() {
     onSuccess: () => {
       toast.success("Iscrizione ritirata");
       void qc.invalidateQueries({ queryKey: ["tornei-iscrizioni"] });
+      void qc.invalidateQueries({ queryKey: ["tornei-squadre-pubbliche"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -139,9 +159,11 @@ function Tornei() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {tornei.map((t) => {
-          const iscritte = iscrizioni.filter((i) => i.torneo_id === t.id && i.stato !== "rifiutata");
+          const riepilogo = riepiloghi.find((r) => r.torneo_id === t.id);
+          const numeroIscritte = riepilogo?.squadre_iscritte ?? 0;
+          const nomiSquadre = riepilogo?.nomi_squadre ?? [];
           const mia = iscrizioni.find((i) => i.torneo_id === t.id && i.user_id === user?.id);
-          const pieno = Math.round((iscritte.length / t.squadre_max) * 100);
+          const pieno = Math.round((numeroIscritte / t.squadre_max) * 100);
           return (
             <article
               key={t.id}
@@ -173,7 +195,7 @@ function Tornei() {
                       <Users className="size-4" /> Squadre iscritte
                     </span>
                     <span className="font-semibold">
-                      {iscritte.length}/{t.squadre_max}
+                      {numeroIscritte}/{t.squadre_max}
                     </span>
                   </div>
                   <Progress value={pieno} className="mt-2" />
@@ -191,9 +213,9 @@ function Tornei() {
                   </li>
                 </ul>
 
-                {iscritte.length > 0 && (
+                {nomiSquadre.length > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    In gara: {iscritte.map((i) => i.nome_squadra).join(", ")}
+                    In gara: {nomiSquadre.join(", ")}
                   </p>
                 )}
 
@@ -223,10 +245,10 @@ function Tornei() {
                   <Button
                     variant="hero"
                     className="w-full"
-                    disabled={iscritte.length >= t.squadre_max}
+                    disabled={numeroIscritte >= t.squadre_max}
                     onClick={() => setAperto(t.id)}
                   >
-                    {iscritte.length >= t.squadre_max ? "Posti esauriti" : "Iscrivi la squadra"}
+                    {numeroIscritte >= t.squadre_max ? "Posti esauriti" : "Iscrivi la squadra"}
                   </Button>
                 )}
               </div>

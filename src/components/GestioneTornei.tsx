@@ -85,6 +85,7 @@ export function GestioneTornei({
       toast.success("Iscrizione aggiornata");
       void qc.invalidateQueries({ queryKey: ["tornei-iscrizioni-gestione"] });
       void qc.invalidateQueries({ queryKey: ["tornei-iscrizioni"] });
+      void qc.invalidateQueries({ queryKey: ["tornei-squadre-pubbliche"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
